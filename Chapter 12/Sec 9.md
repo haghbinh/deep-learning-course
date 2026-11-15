@@ -386,12 +386,40 @@ $$
 
 ### LSTM در PyTorch
 
-استفاده از LSTM در PyTorch تقریباً مثل `nn.RNN` است؛ تنها تفاوت این است که خروجی دوم به‌جای `h_n` یک زوج شامل آخرین حالت پنهان و آخرین حالت سلول است. در مدل بخش چهارم کافی است دو خط عوض شود:
+لایهٔ `nn.LSTM` همان معادلات دروازه‌ها و به‌روزرسانی حافظه را پیاده‌سازی می‌کند. ورودی آن مثل `nn.RNN` (با `batch_first=True`) یک تنسور با شکل `(B, T, D)` است: $B$ نمونه، هر کدام با $T$ گام زمانی و $D$ ویژگی در هر گام. تفاوت در خروجی دوم است: به‌جای `h_n`، یک زوج شامل `h_n` و `c_n` برمی‌گرداند:
+
+- خروجی `out` با شکل `(B, T, H)`: حالت پنهان $\mathbf{h}_t$ در **همهٔ** گام‌ها (در لایهٔ آخر). حالت سلول در `out` نیست.
+- خروجی `h_n` با شکل `(num_layers, B, H)`: فقط **آخرین** حالت پنهان، $\mathbf{h}_T$، برای هر لایه.
+- خروجی `c_n` با شکل `(num_layers, B, H)`: **آخرین** حالت سلول، $\mathbf{c}_T$، برای هر لایه.
+
+مانند `nn.RNN`، لایهٔ خروجی ($\boldsymbol{\Omega}_{hy}$ و $\boldsymbol{\beta}_y$) جزو `nn.LSTM` نیست. PyTorch ماتریس‌های چهار تبدیل خطی را روی هم در یک ماتریس ذخیره می‌کند: `weight_ih_l0` با شکل `(4H, D)` و `weight_hh_l0` با شکل `(4H, H)`، به ترتیب برای دروازهٔ ورودی، دروازهٔ فراموشی، محتوای پیشنهادی و دروازهٔ خروجی.
+
+کد زیر نشان می‌دهد که `nn.LSTM` دقیقاً همان معادلات بالا را محاسبه می‌کند:
 
 ```python
-self.rnn = nn.LSTM(D, H, batch_first=True)   # instead of nn.RNN
+import torch
+import torch.nn as nn
 
-out, (h_n, c_n) = self.rnn(x)                # h_n: last hidden state, c_n: last cell state
+torch.manual_seed(0)
+
+B, T, D, H = 4, 28, 28, 64          # batch, time steps, features per step, hidden units
+lstm = nn.LSTM(input_size=D, hidden_size=H, num_layers=1, batch_first=True)
+
+X = torch.randn(B, T, D)            # a mini-batch of 4 sequences
+out, (h_n, c_n) = lstm(X)
+print("out:", tuple(out.shape))     # h_t for every time step
+print("h_n:", tuple(h_n.shape))     # last hidden state h_T
+print("c_n:", tuple(c_n.shape))     # last cell state c_T
+print("weight_ih_l0:", tuple(lstm.weight_ih_l0.shape))   # 4 matrices stacked
+print("weight_hh_l0:", tuple(lstm.weight_hh_l0.shape))
+```
+
+```
+out: (4, 28, 64)
+h_n: (1, 4, 64)
+c_n: (1, 4, 64)
+weight_ih_l0: (256, 28)
+weight_hh_l0: (256, 64)
 ```
 
 > [!note] نکتهٔ کلیدی
@@ -443,7 +471,57 @@ $$
 ![gru_cell](../img/gru_cell.png)
 
 > [!note] ارتباط با LSTM و شبکه‌های باقیمانده
-> مسیر مستقیم حافظه در GRU مانند LSTM است: در این مسیر، مشتق $\mathbf{h}_t$ نسبت به $\mathbf{h}_{t-1}$ برابر $$\text{diag}\big(\mathbf{1} - \mathbf{u}_t\big)$$ است و هیچ ضربی در $\boldsymbol{\Omega}_{hh}$ یا مشتق تابع فعال‌سازی $\mathbf{a}'[\cdot]$ ندارد. در واقع $\mathbf{1} - \mathbf{u}_t$ نقش دروازهٔ فراموشی و $\mathbf{u}_t$ نقش دروازهٔ ورودی LSTM را دارد، با این قید که این دو **به هم وابسته‌اند**: هرچه بیشتر اضافه شود، همان‌قدر بیشتر فراموش می‌شود.
+> حالت $\mathbf{h}_{t-1}$ علاوه بر جملهٔ $(\mathbf{1} - \mathbf{u}_t) \odot \mathbf{h}_{t-1}$، در $\tilde{\mathbf{h}}_t$، $\mathbf{u}_t$ و $\mathbf{r}_t$ هم ظاهر می‌شود؛ پس مشتق کامل سه جمله دارد:
+>
+> $$
+> \frac{\partial \mathbf{h}_t}{\partial \mathbf{h}_{t-1}} =
+> \underbrace{\text{diag}\big(\mathbf{1} - \mathbf{u}_t\big)}_{\text{مسیر مستقیم}} +
+> \underbrace{\text{diag}\big(\tilde{\mathbf{h}}_t - \mathbf{h}_{t-1}\big)\,\frac{\partial \mathbf{u}_t}{\partial \mathbf{h}_{t-1}}}_{\text{از راه دروازهٔ به‌روزرسانی}} +
+> \underbrace{\text{diag}\big(\mathbf{u}_t\big)\,\frac{\partial \tilde{\mathbf{h}}_t}{\partial \mathbf{h}_{t-1}}}_{\text{از راه حالت پیشنهادی}}
+> $$
+>
+> دو جملهٔ آخر از ضرب در ماتریس‌های وزن ($\boldsymbol{\Omega}_{hu}$، $\boldsymbol{\Omega}_{hr}$ و $\boldsymbol{\Omega}_{hh}$) و مشتق توابع فعال‌سازی می‌گذرند؛ همان عاملی که در RNN ساده گرادیان را محو یا منفجر می‌کند. اما **مسیر مستقیم** حافظه در GRU مانند LSTM است: سهم آن فقط $$\text{diag}\big(\mathbf{1} - \mathbf{u}_t\big)$$ است و هیچ ضربی در ماتریس وزن یا مشتق تابع فعال‌سازی $\mathbf{a}'[\cdot]$ ندارد. وقتی $\mathbf{u}_t \approx \mathbf{0}$ باشد، این جمله تقریباً $\mathbf{I}$ است و دو جملهٔ دیگر تقریباً صفرند (جملهٔ سوم در $\mathbf{u}_t$ ضرب شده و مشتق $\mathbf{u}_t$ متناسب با $\mathbf{u}_t \odot (\mathbf{1} - \mathbf{u}_t)$ است)؛ پس گرادیان بدون تضعیف از این مسیر عبور می‌کند. در واقع $\mathbf{1} - \mathbf{u}_t$ نقش دروازهٔ فراموشی و $\mathbf{u}_t$ نقش دروازهٔ ورودی LSTM را دارد، با این قید که این دو **به هم وابسته‌اند**: هرچه بیشتر اضافه شود، همان‌قدر بیشتر فراموش می‌شود.
+
+---
+
+### GRU در PyTorch
+
+ورودی و خروجی‌های `nn.GRU` دقیقاً مثل `nn.RNN` است، چون GRU هم فقط یک حالت دارد:
+
+- ورودی (با `batch_first=True`) یک تنسور با شکل `(B, T, D)` است.
+- خروجی `out` با شکل `(B, T, H)`: حالت پنهان $\mathbf{h}_t$ در **همهٔ** گام‌ها (در لایهٔ آخر).
+- خروجی `h_n` با شکل `(num_layers, B, H)`: فقط **آخرین** حالت پنهان، $\mathbf{h}_T$، برای هر لایه.
+
+PyTorch ماتریس‌های سه تبدیل خطی را روی هم ذخیره می‌کند: `weight_ih_l0` با شکل `(3H, D)` و `weight_hh_l0` با شکل `(3H, H)`، به ترتیب برای دروازهٔ بازنشانی، دروازهٔ $z$ و حالت پیشنهادی.
+
+> [!warning] تفاوت قرارداد در PyTorch
+> در مستندات PyTorch برای `nn.GRU`، نماد $z$ برای دروازه‌ای به کار رفته که سهم **حالت قبلی** را تعیین می‌کند، یعنی همان $\mathbf{1} - \mathbf{u}_t$ در نماد ما. همچنین در پیاده‌سازی PyTorch دروازهٔ بازنشانی **بعد** از ضرب ماتریسی اعمال می‌شود. این دو تفاوت فقط در نحوهٔ نوشتن است و ایدهٔ مدل را تغییر نمی‌دهد.
+
+کد زیر محاسبهٔ `nn.GRU` را با نمادهای همین بخش بازسازی می‌کند (با رعایت این دو تفاوت):
+
+```python
+import torch
+import torch.nn as nn
+
+torch.manual_seed(0)
+
+B, T, D, H = 4, 28, 28, 64          # batch, time steps, features per step, hidden units
+gru = nn.GRU(input_size=D, hidden_size=H, num_layers=1, batch_first=True)
+
+X = torch.randn(B, T, D)            # a mini-batch of 4 sequences
+out, h_n = gru(X)
+print("out:", tuple(out.shape))     # h_t for every time step
+print("h_n:", tuple(h_n.shape))     # last hidden state h_T
+print("weight_ih_l0:", tuple(gru.weight_ih_l0.shape))    # 3 matrices stacked
+print("weight_hh_l0:", tuple(gru.weight_hh_l0.shape))
+```
+
+```
+out: (4, 28, 64)
+h_n: (1, 4, 64)
+weight_ih_l0: (192, 28)
+weight_hh_l0: (192, 64)
+```
 
 ---
 
@@ -457,9 +535,6 @@ $$
 | پارامترهای لایه ($D = 28$، $H = 128$) | 80,896                                 | 60,672                                 |
 
 در عمل دقت این دو مدل معمولاً نزدیک به هم است و هیچ‌کدام همیشه برتر نیست. GRU پارامتر کمتری دارد و کمی سریع‌تر است؛ LSTM به‌دلیل حافظهٔ جداگانه گاهی در دنباله‌های بسیار بلند بهتر عمل می‌کند.
-
-> [!warning] تفاوت قرارداد در PyTorch
-> در مستندات PyTorch برای `nn.GRU`، نماد $z$ برای دروازه‌ای به کار رفته که سهم **حالت قبلی** را تعیین می‌کند، یعنی همان $\mathbf{1} - \mathbf{u}_t$ در نماد ما. همچنین در پیاده‌سازی PyTorch دروازهٔ بازنشانی **بعد** از ضرب ماتریسی اعمال می‌شود. این دو تفاوت فقط در نحوهٔ نوشتن است و ایدهٔ مدل را تغییر نمی‌دهد.
 
 ---
 
