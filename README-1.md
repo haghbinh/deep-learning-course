@@ -18,10 +18,12 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 
 ## فهرست بخش‌ها
 
+<div dir="rtl" markdown="1">
+
 ### فصل ۶ — برازش مدل‌ها
 
 | بخش | موضوع | PDF |
-|:---:|:---|:---:|
+|:---:|---:|:---:|
 | [6-1](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-1.html) | گرادیان کاهشی، کمینه‌های محلی و نقاط زینی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-1.pdf) |
 | [6-2](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-2.html) | گرادیان کاهشی تصادفی: دسته، دوره و نرخ یادگیری کاهشی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-2.pdf) |
 | [6-3](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-3.html) | تکانه و تکانهٔ نستروف | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-3.pdf) |
@@ -29,7 +31,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 ### فصل ۷ — گرادیان‌ها و مقداردهی اولیه
 
 | بخش | موضوع | PDF |
-|:---:|:---|:---:|
+|:---:|---:|:---:|
 | [7-1](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-1.html) | تعریف مسئله و الگوریتم پس‌انتشار | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-1.pdf) |
 | [7-2](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-2.html) | مشتق‌گیری برداری و ماتریسی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-2.pdf) |
 | [7-3](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-3.html) | جزئیات پس‌انتشار و مثال‌ها | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-3.pdf) |
@@ -38,7 +40,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 ### فصل ۱۰ — شبکه‌های کانولوشنی
 
 | بخش | موضوع | PDF |
-|:---:|:---|:---:|
+|:---:|---:|:---:|
 | [10-1](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-1.html) | از پرسپترون چندلایه تا شبکه‌های کانولوشنی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-1.pdf) |
 | [10-2](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-2.html) | ناوردایی، هم‌وردایی و کانولوشن | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-2.pdf) |
 | [10-3](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-3.html) | شبکه‌های کانولوشنی یک‌بعدی و میدان پذیرش | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-3.pdf) |
@@ -48,7 +50,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 ### فصل ۱۱ — شبکه‌های باقیمانده
 
 | بخش | موضوع | PDF |
-|:---:|:---|:---:|
+|:---:|---:|:---:|
 | [11-1](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-1.html) | چرا به بلوک‌های باقیمانده نیاز داریم؟ | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-1.pdf) |
 | [11-2](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-2.html) | ترتیب عملیات در بلوک باقیمانده و نرمال‌سازی دسته‌ای | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-2.pdf) |
 | [11-3](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-3.html) | معماری‌های رایج: ResNet، DenseNet و U-Net | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-3.pdf) |
@@ -59,12 +61,14 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 بخش‌های 12-1 و 12-2 تکمیلی و پیش‌زمینهٔ این فصل‌اند.
 
 | بخش | موضوع | PDF |
-|:---:|:---|:---:|
+|:---:|---:|:---:|
 | [12-1](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-1.html) | شبکه‌های عصبی بازگشتی (RNN) | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-1.pdf) |
 | [12-2](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-2.html) | پس‌انتشار در زمان، LSTM و GRU | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-2.pdf) |
 | [12-3](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-3.html) | پردازش داده‌های متنی، نهفته‌سازی و خودتوجهی ضرب نقطه‌ای | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-3.pdf) |
 | [12-4](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-4.html) | رمزگذاری موقعیت، خودتوجهی مقیاس‌شده، خودتوجهی چندسر، لایهٔ ترنسفورمر و ترنسفورمر برای پردازش زبان | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-4.pdf) |
 | [12-5](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-5.html) | BERT، GPT-3 و مدل رمزگذار–رمزگشا برای ترجمه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-5.pdf) |
+
+</div>
 
 ---
 
