@@ -13,7 +13,10 @@ SITE_URL = "haghbinh.github.io/deep-learning-course"
 
 
 def readme_topics(readme="README.md"):
-    """{'Chapter 10/Sec 1.md': 'topic', ...} from the sessions table in README.md."""
+    """{'Chapter 10/Sec 10-1.md': 'topic', ...} from the section tables in README.md.
+
+    Each table row starts with a link to the section page; the next cell is its topic.
+    """
     topics = {}
     try:
         lines = Path(readme).read_text(encoding="utf-8").splitlines()
@@ -21,10 +24,9 @@ def readme_topics(readme="README.md"):
         return topics
     for line in lines:
         cells = [c.strip() for c in line.strip().strip("|").split("|")]
-        if len(cells) < 4:
+        if len(cells) < 2:
             continue
-        for m in re.finditer(r"(Chapter%20\d+/Sec%20[\w]+)\.(?:html|md)", line):
-            src = m.group(1).replace("%20", " ") + ".md"
-            if "_hw" not in src:
-                topics[src] = cells[2]
+        m = re.search(r"(Chapter%20\d+/Sec%20[\w-]+)\.(?:html|md)", cells[0])
+        if m:
+            topics[m.group(1).replace("%20", " ") + ".md"] = cells[1]
     return topics

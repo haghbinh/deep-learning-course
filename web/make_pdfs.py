@@ -109,12 +109,12 @@ def header(chapter, session):
 # ---------------------------------------------------------------- site helpers
 
 def pdf_name(src_uri):
-    """'Chapter 12/Sec 8.md' -> 'Sec-8.pdf' (same rule as web/hooks.py)."""
+    """'Chapter 12/Sec 12-1.md' -> 'Sec-12-1.pdf' (same rule as web/hooks.py)."""
     return src_uri.rsplit("/", 1)[-1][:-3].replace(" ", "-") + ".pdf"
 
 
 def session_pages(config_file):
-    """[(chapter label, session label, 'Chapter 10/Sec 1.md'), ...] in nav order."""
+    """[(chapter label, session label, 'Chapter 10/Sec 10-1.md'), ...] in nav order."""
     cfg = load_config(config_file)
     pages = []
 

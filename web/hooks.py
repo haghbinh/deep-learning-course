@@ -52,7 +52,7 @@ ALL_PDF = "all-sessions.pdf"
 
 
 def pdf_name(src_uri):
-    """'Chapter 12/Sec 8.md' -> 'Sec-8.pdf' (same rule as make_pdfs.py)."""
+    """'Chapter 12/Sec 12-1.md' -> 'Sec-12-1.pdf' (same rule as make_pdfs.py)."""
     return src_uri.rsplit("/", 1)[-1][:-3].replace(" ", "-") + ".pdf"
 
 
@@ -63,8 +63,8 @@ def _pdf_buttons(page):
     return (
         '<div class="pdf-download" markdown="0">'
         f'<a class="md-button md-button--primary" href="../pdf/{pdf_name(src)}" download>'
-        "دانلود PDF این جلسه</a> "
-        f'<a class="md-button" href="../pdf/{ALL_PDF}" download>PDF همهٔ جلسه‌ها</a>'
+        "دانلود PDF این بخش</a> "
+        f'<a class="md-button" href="../pdf/{ALL_PDF}" download>PDF همهٔ بخش‌ها</a>'
         "</div>\n\n"
     )
 

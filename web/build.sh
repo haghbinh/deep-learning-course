@@ -5,7 +5,7 @@ set -euo pipefail
 cd "$(dirname "$0")/.."
 rm -rf docs site
 mkdir -p docs/assets
-cp -r "Chapter 10" "Chapter 11" "Chapter 12" img docs/
+cp -r "Chapter 6" "Chapter 7" "Chapter 10" "Chapter 11" "Chapter 12" img docs/
 cp README.md docs/index.md
 cp web/extra.css web/mathjax.js docs/assets/
 mkdocs build --strict
