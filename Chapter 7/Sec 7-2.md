@@ -1,334 +1,223 @@
 # فصل ۷: گرادیان‌ها و مقداردهی اولیه ادامه...
 ## بخش 2-7
 ---
-## بخش دوم: مشتق‌گیری برداری و ماتریسی (Matrix Calculus)
+## بخش دوم: تعریف مسئله و الگوریتم پس‌انتشار
 
-در بخش قبل الگوریتم پس‌انتشار را با عبارت‌هایی مانند $\boldsymbol{\Omega}_k^T\, \partial \ell / \partial \mathbf{f}_k$ و $(\partial \ell / \partial \mathbf{f}_k)\, \mathbf{h}_k^T$ نوشتیم. برای اینکه بفهمیم این عبارت‌ها از کجا می‌آیند، باید بتوانیم از یک عدد نسبت به یک **بردار** یا یک **ماتریس** مشتق بگیریم و قاعدهٔ زنجیره‌ای را برای بردارها بنویسیم. ایدهٔ اصلی ساده است: **هر مشتق برداری یا ماتریسی، فقط جدولی منظم از مشتق‌های جزئی معمولی است.**
+در بخش اول دیدیم چگونه از یک عدد نسبت به یک بردار یا ماتریس مشتق بگیریم و قاعدهٔ زنجیره‌ای را برای بردارها بنویسیم. در این بخش مسئلهٔ اصلی فصل را تعریف می‌کنیم، یعنی محاسبهٔ گرادیان زیان نسبت به همهٔ پارامترهای یک شبکهٔ عمیق، و الگوریتم **پس‌انتشار** (Backpropagation) را معرفی می‌کنیم که این کار را به‌طور کارآمد انجام می‌دهد.
 
-> [!info] چهار حالت
-> بسته به اینکه ورودی و خروجی تابع عدد، بردار یا ماتریس باشند، چهار حالت داریم که در این بخش به ترتیب می‌بینیم:
-> 1. مشتق یک **عدد** نسبت به یک **بردار** (گرادیان)؛
-> 2. مشتق یک **بردار** نسبت به یک **بردار** (ژاکوبی)؛
-> 3. قاعدهٔ زنجیره‌ای برای بردارها؛
-> 4. مشتق یک **عدد** نسبت به یک **ماتریس**.
+### شبکهٔ عمیق در حالت کلی
+
+یک شبکهٔ عصبی عمیق با $K$ لایهٔ پنهان را در نظر بگیرید. ورودی $\mathbf{x} \in \mathbb{R}^{D_i}$ است، لایهٔ پنهان $k$-ام $D_k$ واحد دارد و خروجی $\mathbf{f} \in \mathbb{R}^{D_o}$ است. شبکه را لایه به لایه می‌نویسیم:
+
+$$
+\begin{aligned}
+\mathbf{f}_0 &= \boldsymbol{\beta}_0 + \boldsymbol{\Omega}_0 \mathbf{x} \\
+\mathbf{h}_k &= \mathbf{a}\big[\mathbf{f}_{k-1}\big] && k = 1, \dots, K \\
+\mathbf{f}_k &= \boldsymbol{\beta}_k + \boldsymbol{\Omega}_k \mathbf{h}_k && k = 1, \dots, K
+\end{aligned}
+$$
+
+و خروجی شبکه $\mathbf{f}[\mathbf{x}, \boldsymbol{\phi}] = \mathbf{f}_K$ است.
+
+> [!info] نمادگذاری
+> - بردار $\mathbf{f}_k$ **پیش‌فعال‌سازی** (Pre-activation) است: ترکیب خطی ورودی لایه، پیش از اعمال تابع فعال‌سازی.
+> - بردار $\mathbf{h}_k$ **فعال‌سازی** (Activation) یا **واحدهای پنهان** لایهٔ $k$ است: نتیجهٔ اعمال تابع فعال‌سازی $\mathbf{a}[\cdot]$ (مثلاً ReLU) به‌صورت عنصربه‌عنصر.
+> - بردار $\boldsymbol{\beta}_k$ **بایاس** و ماتریس $\boldsymbol{\Omega}_k$ **وزن** لایه است.
+
+ابعاد هر جزء:
+
+| جزء                                                                                         | ابعاد                                                  |
+| ------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
+| ورودی $\mathbf{x}$                                                                          | بردار با $D_i$ درایه                                   |
+| لایهٔ پنهان $\mathbf{h}_k$                                                                  | بردار با $D_k$ درایه                                   |
+| پارامترهای لایهٔ اول: $\boldsymbol{\Omega}_0$ و $\boldsymbol{\beta}_0$                      | ماتریس $D_1 \times D_i$ و بردار با $D_1$ درایه         |
+| پارامترهای میانی: $\boldsymbol{\Omega}_k$ و $\boldsymbol{\beta}_k$ برای $k = 1, \dots, K-1$ | ماتریس $D_{k+1} \times D_k$ و بردار با $D_{k+1}$ درایه |
+| پارامترهای لایهٔ آخر: $\boldsymbol{\Omega}_K$ و $\boldsymbol{\beta}_K$                      | ماتریس $D_o \times D_K$ و بردار با $D_o$ درایه         |
+
+همهٔ پارامترهای شبکه را در یک مجموعه جمع می‌کنیم:
+
+$$
+\boldsymbol{\phi} = \big\{\boldsymbol{\beta}_0, \boldsymbol{\Omega}_0, \; \boldsymbol{\beta}_1, \boldsymbol{\Omega}_1, \; \dots, \; \boldsymbol{\beta}_K, \boldsymbol{\Omega}_K\big\}
+$$
+
+### زیان و گرادیان‌های موردنیاز
+
+برای مجموعهٔ آموزش $\{\mathbf{x}_i, \mathbf{y}_i\}_{i=1}^{I}$، تابع زیان مجموع زیان تک‌تک نمونه‌هاست:
+
+$$
+L[\boldsymbol{\phi}] = \sum_{i=1}^{I} \ell_i = \sum_{i=1}^{I} \ell\big[\mathbf{f}[\mathbf{x}_i, \boldsymbol{\phi}], \mathbf{y}_i\big]
+$$
+
+مشتق مجموع برابر مجموع مشتق‌هاست؛ پس گرادیان زیان کل (یا زیان یک دسته در SGD) از جمع گرادیان تک‌تک نمونه‌ها به دست می‌آید:
+
+$$
+\frac{\partial L}{\partial \boldsymbol{\phi}} = \sum_{i=1}^{I} \frac{\partial \ell_i}{\partial \boldsymbol{\phi}}
+$$
+
+بنابراین کافی است مسئله را برای **یک** نمونه حل کنیم. از این به بعد اندیس $i$ را حذف می‌کنیم و زیان یک نمونه را $\ell$ می‌نامیم. **مسئلهٔ این فصل** محاسبهٔ مشتق‌های زیر برای همهٔ لایه‌هاست:
+
+$$
+\frac{\partial \ell}{\partial \boldsymbol{\beta}_k}, \quad \frac{\partial \ell}{\partial \boldsymbol{\Omega}_k}, \qquad k = 0, 1, \dots, K
+$$
+
+> [!note] ابعاد و معنای مشتق‌ها
+> طبق بخش اول، مشتق یک عدد نسبت به یک بردار یا ماتریس، هم‌اندازهٔ همان بردار یا ماتریس است:
+> - مشتق $\partial \ell / \partial \boldsymbol{\beta}_k$ برداری هم‌اندازهٔ $\boldsymbol{\beta}_k$ است که درایهٔ $m$-ام آن $\partial \ell / \partial \beta_{km}$ است.
+> - مشتق $\partial \ell / \partial \boldsymbol{\Omega}_k$ ماتریسی هم‌اندازهٔ $\boldsymbol{\Omega}_k$ است که درایهٔ $(m, n)$ آن $\partial \ell / \partial \omega_{kmn}$ است.
+>
+> هر یک از این مشتق‌ها می‌گوید اگر پارامتر متناظر را کمی تغییر دهیم، زیان چقدر و در چه جهتی تغییر می‌کند؛ همان اطلاعاتی که گرادیان کاهشی برای به‌روزرسانی لازم دارد.
+
+> [!question] چرا این مسئله دشوار است؟
+> هر پارامتر فقط روی لایهٔ خودش اثر مستقیم دارد، اما اثر آن از طریق **همهٔ لایه‌های بعدی** به زیان می‌رسد. برای مثال $\boldsymbol{\Omega}_0$ روی $\mathbf{f}_0$ اثر می‌گذارد، $\mathbf{f}_0$ روی $\mathbf{h}_1$، $\mathbf{h}_1$ روی $\mathbf{f}_1$ و ... تا $\ell$. هرچه پارامتر به ورودی نزدیک‌تر باشد، زنجیرهٔ اثر طولانی‌تر است. از طرف دیگر، تعداد پارامترها بسیار زیاد است؛ پس به روشی نیاز داریم که همهٔ این مشتق‌ها را **یک‌جا و کارآمد** حساب کند.
+
 
 ---
 
-### مشتق یک عدد نسبت به یک بردار (گرادیان)
+### ایدهٔ کلیدی: محاسبه از آخر به اول
 
-فرض کنید $f$ تابعی باشد که یک بردار $\mathbf{x} = [x_1, x_2, \dots, x_D]^T$ را می‌گیرد و یک **عدد** برمی‌گرداند (مثل زیان). مشتق $f$ نسبت به $\mathbf{x}$ برداری **هم‌اندازهٔ** $\mathbf{x}$ است که درایهٔ $i$-ام آن مشتق جزئی $f$ نسبت به $x_i$ است:
+شکل زیر زنجیرهٔ محاسبات را برای یک شبکه با سه لایهٔ پنهان نشان می‌دهد. هر جفت پارامتر $\boldsymbol{\beta}_k, \boldsymbol{\Omega}_k$ (بنفش) فقط روی پیش‌فعال‌سازی $\mathbf{f}_k$ اثر مستقیم دارد و اثرش از مسیر گره‌های سمت راست به زیان $\ell$ (قرمز) می‌رسد.
+
+![زنجیرهٔ محاسبات در شبکهٔ سه‌لایه](../img/ch7_network_chain.png)
+
+دو مشاهده، کل الگوریتم را می‌سازد:
+
+1. اگر بدانیم زیان نسبت به $\mathbf{f}_k$ چقدر حساس است، یعنی $\partial \ell / \partial \mathbf{f}_k$ را داشته باشیم، مشتق نسبت به پارامترهای همان لایه ($\boldsymbol{\beta}_k$ و $\boldsymbol{\Omega}_k$) با یک محاسبهٔ **محلی** و ساده به دست می‌آید؛ چون این پارامترها فقط از طریق $\mathbf{f}_k$ روی زیان اثر دارند.
+2. پیش‌فعال‌سازی $\mathbf{f}_{k-1}$ فقط از طریق $\mathbf{h}_k$ و سپس $\mathbf{f}_k$ روی زیان اثر دارد. پس اگر $\partial \ell / \partial \mathbf{f}_k$ را داشته باشیم، $\partial \ell / \partial \mathbf{f}_{k-1}$ هم با یک گام محلی (عبور از تابع فعال‌سازی و لایهٔ خطی) به دست می‌آید.
+
+بنابراین از آخر شبکه شروع می‌کنیم: ابتدا $\partial \ell / \partial \mathbf{f}_K$، سپس $\partial \ell / \partial \mathbf{f}_{K-1}$ و ... تا $\partial \ell / \partial \mathbf{f}_0$. در هر مرحله هم مشتق پارامترهای همان لایه را حساب می‌کنیم. هیچ محاسبه‌ای تکرار نمی‌شود.
+
+---
+
+### الگوریتم پس‌انتشار
+
+برای شبکه‌ای با تابع فعال‌سازی ReLU، الگوریتم پس‌انتشار برای یک نمونهٔ آموزش سه گام دارد. برای یکسان بودن نمادها، ورودی را $\mathbf{h}_0 = \mathbf{x}$ می‌نامیم.
+
+> [!tip] الگوریتم پس‌انتشار
+> **گام ۱ — گذر رو به جلو** (Forward pass). شبکه را اجرا کن و همهٔ پیش‌فعال‌سازی‌ها و فعال‌سازی‌ها را **ذخیره کن**:
+> $$
+> \mathbf{f}_k = \boldsymbol{\beta}_k + \boldsymbol{\Omega}_k \mathbf{h}_k, \qquad \mathbf{h}_{k+1} = \mathbf{a}\big[\mathbf{f}_k\big], \qquad k = 0, 1, \dots, K
+> $$
+> سپس زیان $\ell\big[\mathbf{f}_K, \mathbf{y}\big]$ را حساب کن.
+>
+> **گام ۲ — گذر رو به عقب روی پیش‌فعال‌سازی‌ها** (Backward pass). مشتق زیان نسبت به خروجی را حساب کن؛ برای زیان کمترین مربعات $\partial \ell / \partial \mathbf{f}_K = 2(\mathbf{f}_K - \mathbf{y})$. سپس برای $k = K, K-1, \dots, 1$:
+> $$
+> \frac{\partial \ell}{\partial \mathbf{f}_{k-1}} = \mathbb{I}\big[\mathbf{f}_{k-1} > 0\big] \odot \left( \boldsymbol{\Omega}_k^T \, \frac{\partial \ell}{\partial \mathbf{f}_k} \right)
+> $$
+>
+> **گام ۳ — مشتق نسبت به پارامترها.** برای $k = 0, 1, \dots, K$:
+> $$
+> \frac{\partial \ell}{\partial \boldsymbol{\beta}_k} = \frac{\partial \ell}{\partial \mathbf{f}_k}, \qquad
+> \frac{\partial \ell}{\partial \boldsymbol{\Omega}_k} = \frac{\partial \ell}{\partial \mathbf{f}_k} \, \mathbf{h}_k^T
+> $$
+
+> [!info] پیوند با بخش اول
+> - عبارت $\boldsymbol{\Omega}_k^T \, \partial \ell / \partial \mathbf{f}_k$ از ژاکوبی لایهٔ خطی می‌آید: ژاکوبی $\mathbf{f}_k$ نسبت به $\mathbf{h}_k$ برابر $\boldsymbol{\Omega}_k^T$ است (مثال ۴ بخش اول)؛ یعنی مشتق، در خلاف جهت گذر رو به جلو، از لایهٔ خطی عبور می‌کند.
+> - عبارت $\mathbb{I}[\mathbf{f}_{k-1} > 0] \odot (\cdot)$ همان ضرب در ژاکوبی قطری ReLU است (مثال ۵ بخش اول)؛ یعنی مشتق فقط از واحدهایی عبور می‌کند که فعال بوده‌اند.
+> - عبارت $(\partial \ell / \partial \mathbf{f}_k)\, \mathbf{h}_k^T$ ضرب بیرونی است که مشتق زیان نسبت به ماتریس وزن یک لایهٔ خطی را می‌دهد (مثال ۷ بخش اول)؛ ابعاد آن دقیقاً ابعاد $\boldsymbol{\Omega}_k$ است.
+>
+> اثبات کامل هر سه گام، با کنار هم گذاشتن این قواعد و قاعدهٔ زنجیره‌ای، در بخش سوم آمده است.
+
+> [!success] هزینهٔ الگوریتم
+> گام ۱ یک بار اجرای شبکه است. گام‌های ۲ و ۳ هم تقریباً همان تعداد ضرب ماتریسی را دارند. پس هزینهٔ محاسبهٔ **همهٔ** مشتق‌ها در حد دو تا سه بار اجرای شبکه است، هر قدر هم تعداد پارامترها زیاد باشد. بهای آن **حافظه** است: همهٔ $\mathbf{f}_k$ و $\mathbf{h}_k$ گذر رو به جلو باید تا پایان گذر رو به عقب نگه داشته شوند.
+
+برای شبکهٔ سه‌لایهٔ شکل بالا ($K = 3$)، گام ۲ از $\partial \ell / \partial \mathbf{f}_3$ شروع می‌شود و سه بار تکرار می‌شود تا به ترتیب $\partial \ell / \partial \mathbf{f}_2$، $\partial \ell / \partial \mathbf{f}_1$ و $\partial \ell / \partial \mathbf{f}_0$ به دست آیند. گام ۳ برای هر چهار لایه، از همین بردارها و فعال‌سازی‌های ذخیره‌شدهٔ $\mathbf{h}_0 = \mathbf{x}, \mathbf{h}_1, \mathbf{h}_2, \mathbf{h}_3$ استفاده می‌کند.
+
+---
+
+### مثال: اجرای الگوریتم روی یک شبکهٔ کم‌عمق
+
+الگوریتم را روی ساده‌ترین شبکه اجرا می‌کنیم: یک لایهٔ پنهان ($K = 1$) و همهٔ کمیت‌ها اسکالر ($D_i = D_1 = D_o = 1$). در این حالت ماتریس‌ها و بردارها عدد می‌شوند، ترانهاده و ضرب بیرونی همان ضرب معمولی است و $\mathbb{I}[f_0 > 0]$ همان مشتق ReLU، یعنی $a'[f_0]$ است. شبکه و زیان:
 
 $$
-\frac{\partial f}{\partial \mathbf{x}} =
-\begin{bmatrix}
-\dfrac{\partial f}{\partial x_1} \\[6pt]
-\dfrac{\partial f}{\partial x_2} \\
-\vdots \\
-\dfrac{\partial f}{\partial x_D}
-\end{bmatrix}
+f_0 = \beta_0 + \omega_0 x, \qquad h_1 = a[f_0], \qquad f_1 = \beta_1 + \omega_1 h_1, \qquad \ell = (f_1 - y)^2
 $$
 
-این همان **گرادیان** است که در فصل ۶ در گرادیان کاهشی استفاده کردیم. درایهٔ $i$-ام می‌گوید اگر فقط $x_i$ را کمی تغییر دهیم، $f$ چقدر تغییر می‌کند.
+نمونهٔ آموزش $(x, y) = (2, 1)$ و پارامترها $\beta_0 = -1$، $\omega_0 = 1.5$، $\beta_1 = 0.5$ و $\omega_1 = -0.5$ هستند.
 
-> [!example] مثال ۱: تابع خطی
-> فرض کنید $\mathbf{a} = [2, -1, 3]^T$ و $f = \mathbf{a}^T \mathbf{x} = 2x_1 - x_2 + 3x_3$.
-> مشتق‌های جزئی برابرند با $\partial f / \partial x_1 = 2$، $\partial f / \partial x_2 = -1$ و $\partial f / \partial x_3 = 3$. پس
-> $$
-> \frac{\partial\, (\mathbf{a}^T \mathbf{x})}{\partial \mathbf{x}} = \mathbf{a}
-> $$
-> درست مانند حالت اسکالر که مشتق $ax$ برابر $a$ است.
+> [!example] گام ۱ — گذر رو به جلو
+> - پیش‌فعال‌سازی لایهٔ اول: $f_0 = -1 + 1.5 \times 2 = 2$
+> - فعال‌سازی: $h_1 = \text{ReLU}[2] = 2$
+> - خروجی: $f_1 = 0.5 + (-0.5) \times 2 = -0.5$
+> - زیان: $\ell = (-0.5 - 1)^2 = 2.25$
 
-> [!example] مثال ۲: مجموع مربعات
-> برای $f = \mathbf{x}^T \mathbf{x} = x_1^2 + x_2^2 + x_3^2$، مشتق جزئی نسبت به $x_i$ برابر $2x_i$ است؛ پس
-> $$
-> \frac{\partial\, (\mathbf{x}^T \mathbf{x})}{\partial \mathbf{x}} = 2\mathbf{x}
-> $$
-> مانند حالت اسکالر که مشتق $x^2$ برابر $2x$ است. برای $\mathbf{x} = [1, 4, -2]^T$ گرادیان برابر $[2, 8, -4]^T$ است.
+> [!example] گام ۲ — گذر رو به عقب روی پیش‌فعال‌سازی‌ها
+> - شروع از خروجی: $\partial \ell / \partial f_1 = 2(f_1 - y) = 2(-0.5 - 1) = -3$
+> - عبور از لایهٔ خطی و ReLU: چون $f_0 = 2 > 0$، داریم $\mathbb{I}[f_0 > 0] = 1$ و $\partial \ell / \partial f_0 = 1 \times (\omega_1 \times (-3)) = (-0.5)(-3) = 1.5$
 
-> [!example] مثال ۳: زیان کمترین مربعات
-> زیان کمترین مربعات برای خروجی برداری $\mathbf{f}$ و هدف $\mathbf{y}$ برابر $\ell = \sum_m (f_m - y_m)^2$ است. مشتق جزئی نسبت به $f_m$ برابر $2(f_m - y_m)$ است؛ پس
-> $$
-> \frac{\partial \ell}{\partial \mathbf{f}} = 2(\mathbf{f} - \mathbf{y})
-> $$
-> این همان نقطهٔ شروع گام ۲ پس‌انتشار است. برای $\mathbf{f} = [1.5, -0.5]^T$ و $\mathbf{y} = [1, 0.5]^T$: زیان $\ell = 0.25 + 1 = 1.25$ و گرادیان $[1, -2]^T$.
+> [!example] گام ۳ — مشتق نسبت به پارامترها
+> - لایهٔ خروجی: $\partial \ell / \partial \beta_1 = \partial \ell / \partial f_1 = -3$ و $\partial \ell / \partial \omega_1 = (\partial \ell / \partial f_1)\, h_1 = -3 \times 2 = -6$
+> - لایهٔ اول (با $h_0 = x$): $\partial \ell / \partial \beta_0 = \partial \ell / \partial f_0 = 1.5$ و $\partial \ell / \partial \omega_0 = (\partial \ell / \partial f_0)\, x = 1.5 \times 2 = 3$
 
-این سه مثال را با PyTorch بررسی می‌کنیم. ابتدا مثال ۱ و ۲:
+> [!note] جمله‌های مشترک
+> عدد $-3$ (یعنی $\partial \ell / \partial f_1$) در محاسبهٔ **همهٔ** مشتق‌ها استفاده شد و عدد $1.5$ (یعنی $\partial \ell / \partial f_0$) در هر دو مشتق لایهٔ اول. اگر هر مشتق را جداگانه با قاعدهٔ زنجیره‌ای می‌نوشتیم، این عددها را بارها از نو حساب می‌کردیم؛ پس‌انتشار هر کدام را فقط **یک بار** حساب می‌کند.
+
+این اعداد را با مشتق‌گیری خودکار PyTorch بررسی می‌کنیم. ابتدا داده و پارامترها را تعریف می‌کنیم؛ گزینهٔ `requires_grad=True` یعنی PyTorch مشتق زیان نسبت به این تانسورها را حساب کند:
 
 ```python
 import torch
 
-a = torch.tensor([2.0, -1.0, 3.0])
-x = torch.tensor([1.0, 4.0, -2.0], requires_grad=True)
-
-f = a @ x                        # a^T x
-f.backward()
-print("d(a^T x)/dx =", x.grad)
-
-x.grad = None                    # clear the stored gradient
-f = x @ x                        # x^T x
-f.backward()
-print("d(x^T x)/dx =", x.grad)
+x, y = torch.tensor(2.0), torch.tensor(1.0)                  # one training pair
+beta0 = torch.tensor(-1.0, requires_grad=True)
+omega0 = torch.tensor(1.5, requires_grad=True)
+beta1 = torch.tensor(0.5, requires_grad=True)
+omega1 = torch.tensor(-0.5, requires_grad=True)
 ```
 
-```
-d(a^T x)/dx = tensor([ 2., -1.,  3.])
-d(x^T x)/dx = tensor([ 2.,  8., -4.])
-```
-
-و مثال ۳:
+گذر رو به جلو، دقیقاً مطابق گام ۱:
 
 ```python
-f = torch.tensor([1.5, -0.5], requires_grad=True)
-y = torch.tensor([1.0, 0.5])
-loss = ((f - y) ** 2).sum()
+f0 = beta0 + omega0 * x          # pre-activation
+h1 = torch.relu(f0)              # hidden unit
+f = beta1 + omega1 * h1          # network output
+loss = (f - y) ** 2
+print(f"f0={f0.item()}, h1={h1.item()}, f={f.item()}, loss={loss.item()}")
+```
+
+```
+f0=2.0, h1=2.0, f=-0.5, loss=2.25
+```
+
+و گام‌های ۲ و ۳ با یک فراخوانی دستور `backward`:
+
+```python
 loss.backward()
-print("loss =", loss.item(), "  dl/df =", f.grad)
+for name, p in [("beta1", beta1), ("omega1", omega1), ("beta0", beta0), ("omega0", omega0)]:
+    print(f"dl/d{name:6s} = {p.grad.item()}")
 ```
 
 ```
-loss = 1.25   dl/df = tensor([ 1., -2.])
+dl/dbeta1  = -3.0
+dl/domega1 = -6.0
+dl/dbeta0  = 1.5
+dl/domega0 = 3.0
 ```
 
----
-
-### مشتق یک بردار نسبت به یک بردار (ژاکوبی)
-
-حالا فرض کنید تابع، یک بردار $\mathbf{x}$ با $D$ درایه را بگیرد و یک **بردار** $\mathbf{y}$ با $M$ درایه برگرداند. هر درایهٔ خروجی را می‌توان نسبت به هر درایهٔ ورودی مشتق گرفت؛ پس $D \times M$ مشتق جزئی داریم که در یک ماتریس به نام **ژاکوبی** (Jacobian) مرتب می‌شوند:
-
-$$
-\frac{\partial \mathbf{y}}{\partial \mathbf{x}} =
-\begin{bmatrix}
-\dfrac{\partial y_1}{\partial x_1} & \dfrac{\partial y_2}{\partial x_1} & \cdots & \dfrac{\partial y_M}{\partial x_1} \\[8pt]
-\vdots & \vdots & \ddots & \vdots \\[4pt]
-\dfrac{\partial y_1}{\partial x_D} & \dfrac{\partial y_2}{\partial x_D} & \cdots & \dfrac{\partial y_M}{\partial x_D}
-\end{bmatrix}
-$$
-
-> [!note] قرارداد ابعاد
-> در این جزوه، ماتریس $\partial \mathbf{y} / \partial \mathbf{x}$ ابعاد $\dim(\mathbf{x}) \times \dim(\mathbf{y})$ دارد: **سطر $i$ به ورودی $x_i$** و **ستون $j$ به خروجی $y_j$** مربوط است. با این قرارداد، گرادیان بخش قبل حالت خاص $M = 1$ است (یک ستون)، و همان‌طور که خواهیم دید، قاعدهٔ زنجیره‌ای به ترتیب طبیعی «از ورودی به خروجی» نوشته می‌شود. بعضی منابع قرارداد ترانهاده را به کار می‌برند؛ پس هنگام خواندن منابع دیگر به ابعاد دقت کنید.
-
-> [!example] مثال ۴: تابع خطی برداری
-> فرض کنید $\mathbf{y} = \mathbf{A}\mathbf{x}$ با
-> $$
-> \mathbf{A} = \begin{bmatrix} 1 & 2 & 0 \\ -1 & 0 & 3 \end{bmatrix}
-> \quad\Longrightarrow\quad
-> y_1 = x_1 + 2x_2, \qquad y_2 = -x_1 + 3x_3
-> $$
-> ستون اول ژاکوبی مشتق‌های $y_1$ نسبت به $x_1, x_2, x_3$ است: $[1, 2, 0]^T$؛ ستون دوم مشتق‌های $y_2$: $[-1, 0, 3]^T$. پس
-> $$
-> \frac{\partial \mathbf{y}}{\partial \mathbf{x}} = \begin{bmatrix} 1 & -1 \\ 2 & 0 \\ 0 & 3 \end{bmatrix} = \mathbf{A}^T
-> $$
-> در حالت کلی: $\partial (\mathbf{A}\mathbf{x}) / \partial \mathbf{x} = \mathbf{A}^T$. اگر بایاس هم اضافه شود، $\mathbf{y} = \mathbf{b} + \mathbf{A}\mathbf{x}$، ژاکوبی تغییری نمی‌کند، چون $\mathbf{b}$ به $\mathbf{x}$ وابسته نیست.
-
-> [!example] مثال ۵: تابع درایه‌به‌درایه (مثل ReLU)
-> اگر $\mathbf{h} = \mathbf{a}[\mathbf{f}]$ تابع $a$ را روی هر درایه جداگانه اعمال کند، $h_j$ فقط به $f_j$ وابسته است؛ پس $\partial h_j / \partial f_i = 0$ برای $i \neq j$ و ژاکوبی **قطری** است:
-> $$
-> \frac{\partial \mathbf{h}}{\partial \mathbf{f}} = \mathrm{diag}\big[a'[f_1], \dots, a'[f_D]\big]
-> $$
-> برای ReLU، $a'[f] = 1$ اگر $f > 0$ و در غیر این صورت ۰. مثلاً برای $\mathbf{f} = [2, -1, 0.5]^T$:
-> $$
-> \frac{\partial \mathbf{h}}{\partial \mathbf{f}} = \begin{bmatrix} 1 & 0 & 0 \\ 0 & 0 & 0 \\ 0 & 0 & 1 \end{bmatrix}
-> $$
-> ضرب یک بردار در این ماتریس قطری همان ضرب درایه‌به‌درایه در $\mathbb{I}[\mathbf{f} > 0] = [1, 0, 1]^T$ است.
-
-در PyTorch، تابع `torch.autograd.functional.jacobian` ژاکوبی را حساب می‌کند. دقت کنید که PyTorch از قرارداد **ترانهاده** استفاده می‌کند: خروجی آن ابعاد $\dim(\mathbf{y}) \times \dim(\mathbf{x})$ دارد. برای مثال ۴:
-
-```python
-from torch.autograd.functional import jacobian
-
-A = torch.tensor([[1.0, 2.0, 0.0],
-                  [-1.0, 0.0, 3.0]])
-x = torch.tensor([1.0, 1.0, 1.0])
-
-J = jacobian(lambda v: A @ v, x)     # PyTorch layout: dim(y) x dim(x)
-print(J)
-print("our dy/dx = J.T:\n", J.T)
-```
-
-```
-tensor([[ 1.,  2.,  0.],
-        [-1.,  0.,  3.]])
-our dy/dx = J.T:
- tensor([[ 1., -1.],
-        [ 2.,  0.],
-        [ 0.,  3.]])
-```
-
-و برای ReLU در مثال ۵:
-
-```python
-f = torch.tensor([2.0, -1.0, 0.5])
-print(jacobian(torch.relu, f))
-```
-
-```
-tensor([[1., 0., 0.],
-        [0., 0., 0.],
-        [0., 0., 1.]])
-```
-
-ژاکوبی ReLU قطری و متقارن است، پس در هر دو قرارداد یکسان است.
-
----
-
-### قاعدهٔ زنجیره‌ای برای بردارها
-
-در حالت اسکالر، اگر $z = g[y]$ و $y = f[x]$، آنگاه $\dfrac{dz}{dx} = \dfrac{dy}{dx}\,\dfrac{dz}{dy}$. در حالت برداری **همین رابطه** با ژاکوبی‌ها برقرار است: اگر $\mathbf{y}$ تابعی از $\mathbf{x}$ و $\mathbf{z}$ تابعی از $\mathbf{y}$ باشد،
-
-$$
-\frac{\partial \mathbf{z}}{\partial \mathbf{x}} = \frac{\partial \mathbf{y}}{\partial \mathbf{x}}\, \frac{\partial \mathbf{z}}{\partial \mathbf{y}}
-$$
-
-ابعاد با هم جور است: ماتریس $\dim(\mathbf{x}) \times \dim(\mathbf{y})$ ضربدر ماتریس $\dim(\mathbf{y}) \times \dim(\mathbf{z})$ می‌دهد $\dim(\mathbf{x}) \times \dim(\mathbf{z})$. برای زنجیرهٔ طولانی‌تر هم ژاکوبی‌ها به همان ترتیب «از ورودی به خروجی» در هم ضرب می‌شوند. وقتی خروجی نهایی یک عدد باشد (مثل زیان)، آخرین عامل یک بردار است و حاصل هم یک بردار (گرادیان).
-
-> [!example] مثال ۶: زیان یک تابع خطی
-> زیان $\ell = \|\mathbf{A}\mathbf{x} - \mathbf{t}\|^2$ را با همان ماتریس $\mathbf{A}$ مثال ۴، $\mathbf{x} = [1, 1, 1]^T$ و $\mathbf{t} = [2, 1]^T$ در نظر بگیرید. آن را دو مرحله‌ای می‌نویسیم: $\mathbf{y} = \mathbf{A}\mathbf{x}$ و $\ell = \|\mathbf{y} - \mathbf{t}\|^2$.
->
-> **قاعدهٔ زنجیره‌ای در حالت کلی:** $\partial \ell / \partial \mathbf{x} = (\partial \mathbf{y} / \partial \mathbf{x})\, (\partial \ell / \partial \mathbf{y})$.
->
-> **جایگذاری** با مثال‌های ۳ و ۴: $\partial \mathbf{y} / \partial \mathbf{x} = \mathbf{A}^T$ و $\partial \ell / \partial \mathbf{y} = 2(\mathbf{y} - \mathbf{t})$؛ پس
-> $$
-> \frac{\partial \ell}{\partial \mathbf{x}} = 2\mathbf{A}^T(\mathbf{A}\mathbf{x} - \mathbf{t})
-> $$
-> **اعداد:** $\mathbf{y} = [3, 2]^T$، پس $\ell = 1 + 1 = 2$ و $\partial \ell / \partial \mathbf{y} = [2, 2]^T$. در نتیجه
-> $$
-> \frac{\partial \ell}{\partial \mathbf{x}} = \begin{bmatrix} 1 & -1 \\ 2 & 0 \\ 0 & 3 \end{bmatrix} \begin{bmatrix} 2 \\ 2 \end{bmatrix} = \begin{bmatrix} 0 \\ 4 \\ 6 \end{bmatrix}
-> $$
-> این همان فرمولی است که در فصل ۶ برای گرادیان رگرسیون خطی به دست آوردیم.
-
-```python
-x = torch.tensor([1.0, 1.0, 1.0], requires_grad=True)
-t = torch.tensor([2.0, 1.0])
-loss = ((A @ x - t) ** 2).sum()
-loss.backward()
-print("loss =", loss.item(), "  dl/dx =", x.grad)
-```
-
-```
-loss = 2.0   dl/dx = tensor([0., 4., 6.])
-```
-
-> [!tip] پیوند با پس‌انتشار
-> عامل $\mathbf{A}^T$ در مثال ۶ همان $\boldsymbol{\Omega}_k^T$ در گام ۲ پس‌انتشار است: وقتی مشتق از یک لایهٔ خطی به عقب برمی‌گردد، در **ترانهادهٔ** ماتریس وزن ضرب می‌شود. عبور از ReLU هم (مثال ۵) یعنی ضرب در یک ماتریس قطری از صفر و یک، یعنی همان $\mathbb{I}[\mathbf{f} > 0] \odot (\cdot)$.
-
----
-
-### مشتق یک عدد نسبت به یک ماتریس
-
-آخرین حالت، مشتق یک عدد (مثل زیان) نسبت به یک **ماتریس** (مثل $\boldsymbol{\Omega}_k$) است. تعریف مانند گرادیان است: ماتریسی **هم‌اندازهٔ** $\boldsymbol{\Omega}$ که درایهٔ $(m, n)$ آن $\partial \ell / \partial \omega_{mn}$ است.
-
-مهم‌ترین مورد برای ما لایهٔ خطی $\mathbf{f} = \boldsymbol{\beta} + \boldsymbol{\Omega}\mathbf{h}$ است، وقتی $\partial \ell / \partial \mathbf{f}$ را از قبل داریم. درایهٔ $m$-ام خروجی برابر است با
-
-$$
-f_m = \beta_m + \sum_{n} \omega_{mn} h_n
-$$
-
-پس وزن $\omega_{mn}$ فقط در $f_m$ ظاهر می‌شود و $\partial f_m / \partial \omega_{mn} = h_n$. با قاعدهٔ زنجیره‌ای:
-
-$$
-\frac{\partial \ell}{\partial \omega_{mn}} = \frac{\partial f_m}{\partial \omega_{mn}}\,\frac{\partial \ell}{\partial f_m} = \frac{\partial \ell}{\partial f_m}\, h_n
-$$
-
-درایهٔ $(m, n)$ برابر «درایهٔ $m$-ام $\partial \ell / \partial \mathbf{f}$» ضربدر «درایهٔ $n$-ام $\mathbf{h}$» است؛ این دقیقاً تعریف ضرب بیرونی است:
-
-$$
-\frac{\partial \ell}{\partial \boldsymbol{\Omega}} = \frac{\partial \ell}{\partial \mathbf{f}}\, \mathbf{h}^T,
-\qquad
-\frac{\partial \ell}{\partial \boldsymbol{\beta}} = \frac{\partial \ell}{\partial \mathbf{f}}
-$$
-
-رابطهٔ دوم از اینجا می‌آید که $\partial f_m / \partial \beta_m = 1$.
-
-> [!example] مثال ۷: مشتق نسبت به ماتریس وزن
-> فرض کنید $\boldsymbol{\Omega}$ ماتریسی $2 \times 3$ باشد، $\mathbf{h} = [1, 2, -1]^T$ و از گذر رو به عقب بدانیم $\partial \ell / \partial \mathbf{f} = [1, -2]^T$. آنگاه
-> $$
-> \frac{\partial \ell}{\partial \boldsymbol{\Omega}} = \begin{bmatrix} 1 \\ -2 \end{bmatrix} \begin{bmatrix} 1 & 2 & -1 \end{bmatrix} = \begin{bmatrix} 1 & 2 & -1 \\ -2 & -4 & 2 \end{bmatrix}
-> $$
-> که دقیقاً ابعاد $\boldsymbol{\Omega}$ را دارد. برای مثال، درایهٔ $(2, 3)$ برابر $(-2) \times (-1) = 2$ است.
-
-برای بررسی با PyTorch به زیانی نیاز داریم که مشتقش نسبت به $\mathbf{f}$ دقیقاً $[1, -2]^T$ باشد؛ تابع خطی $\ell = \mathbf{g}^T \mathbf{f}$ با $\mathbf{g} = [1, -2]^T$ (طبق مثال ۱) همین ویژگی را دارد. مقدار اولیهٔ $\boldsymbol{\Omega}$ و $\boldsymbol{\beta}$ اهمیتی ندارد:
-
-```python
-torch.manual_seed(0)
-Omega = torch.randn(2, 3, requires_grad=True)
-beta = torch.randn(2, requires_grad=True)
-h = torch.tensor([1.0, 2.0, -1.0])
-g = torch.tensor([1.0, -2.0])          # plays the role of dl/df
-
-f = beta + Omega @ h
-loss = g @ f                           # so that dl/df = g
-loss.backward()
-print("dl/dOmega =\n", Omega.grad)
-print("dl/dbeta  =", beta.grad)
-```
-
-```
-dl/dOmega =
- tensor([[ 1.,  2., -1.],
-        [-2., -4.,  2.]])
-dl/dbeta  = tensor([ 1., -2.])
-```
-
----
-
-### جدول خلاصهٔ قواعد
-
-| رابطه | مشتق | ابعاد مشتق |
-| --- | --- | --- |
-| تابع خطی $\mathbf{a}^T \mathbf{x}$ | بردار $\mathbf{a}$ | هم‌اندازهٔ $\mathbf{x}$ |
-| مجموع مربعات $\mathbf{x}^T \mathbf{x}$ | بردار $2\mathbf{x}$ | هم‌اندازهٔ $\mathbf{x}$ |
-| زیان $\lVert \mathbf{f} - \mathbf{y} \rVert^2$ نسبت به $\mathbf{f}$ | بردار $2(\mathbf{f} - \mathbf{y})$ | هم‌اندازهٔ $\mathbf{f}$ |
-| تبدیل خطی $\mathbf{b} + \mathbf{A}\mathbf{x}$ نسبت به $\mathbf{x}$ | ماتریس $\mathbf{A}^T$ | $\dim(\mathbf{x}) \times \dim(\mathbf{y})$ |
-| تابع درایه‌به‌درایه $\mathbf{a}[\mathbf{f}]$ | ماتریس $\mathrm{diag}\big[\mathbf{a}'[\mathbf{f}]\big]$ | مربعی |
-| زنجیره $\mathbf{x} \rightarrow \mathbf{y} \rightarrow \mathbf{z}$ | حاصل‌ضرب $(\partial \mathbf{y}/\partial \mathbf{x})(\partial \mathbf{z}/\partial \mathbf{y})$ | $\dim(\mathbf{x}) \times \dim(\mathbf{z})$ |
-| زیان نسبت به $\boldsymbol{\Omega}$ در $\mathbf{f} = \boldsymbol{\beta} + \boldsymbol{\Omega}\mathbf{h}$ | ضرب بیرونی $(\partial \ell / \partial \mathbf{f})\, \mathbf{h}^T$ | هم‌اندازهٔ $\boldsymbol{\Omega}$ |
-
-> [!success] نتیجه
-> با همین چند قاعده، هر سه گام الگوریتم پس‌انتشار قابل اثبات است. در بخش بعد این کار را انجام می‌دهیم و الگوریتم را روی چند مثال اجرا می‌کنیم.
+هر چهار عدد با محاسبهٔ دستی یکسان است. در واقع دستور `backward` همین الگوریتم را اجرا می‌کند.
 
 ---
 
 ### نمونه سؤالات
 
-**سؤال ۱ (محاسباتی).** گرادیان تابع $f = \mathbf{a}^T \mathbf{x} + \mathbf{x}^T \mathbf{x}$ را برای $\mathbf{a} = [1, 0, -2]^T$ در نقطهٔ $\mathbf{x} = [3, -1, 1]^T$ حساب کنید.
+**سؤال ۱ (مفهومی).** سه گام الگوریتم پس‌انتشار را به ترتیب نام ببرید. چرا مقادیر $\mathbf{f}_k$ و $\mathbf{h}_k$ در گام ۱ باید ذخیره شوند؟
 
 > [!success]- پاسخ
-> با جمع دو قاعده: $\partial f / \partial \mathbf{x} = \mathbf{a} + 2\mathbf{x} = [1 + 6, \; 0 - 2, \; -2 + 2]^T = [7, -2, 0]^T$.
+> گذر رو به جلو، گذر رو به عقب روی پیش‌فعال‌سازی‌ها، و محاسبهٔ مشتق نسبت به پارامترها. در گام ۲ به $\mathbb{I}[\mathbf{f}_{k-1} > 0]$ و در گام ۳ به $\mathbf{h}_k$ نیاز داریم؛ اگر ذخیره نشده باشند باید شبکه را دوباره اجرا کنیم.
 
-**سؤال ۲ (محاسباتی).** تابع $\mathbf{y} = [x_1 x_2, \; x_1 + x_3]^T$ داده شده است. ژاکوبی $\partial \mathbf{y} / \partial \mathbf{x}$ را (با قرارداد این جزوه) در نقطهٔ $\mathbf{x} = [2, 3, -1]^T$ بنویسید.
-
-> [!success]- پاسخ
-> ستون اول، مشتق‌های $y_1 = x_1 x_2$ است: $[x_2, x_1, 0]^T = [3, 2, 0]^T$. ستون دوم، مشتق‌های $y_2 = x_1 + x_3$: $[1, 0, 1]^T$. پس
-> $$
-> \frac{\partial \mathbf{y}}{\partial \mathbf{x}} = \begin{bmatrix} 3 & 1 \\ 2 & 0 \\ 0 & 1 \end{bmatrix}
-> $$
-
-**سؤال ۳ (مفهومی).** فرض کنید $\mathbf{x}$ پنج درایه دارد، $\mathbf{y} = \mathbf{A}\mathbf{x}$ با $\mathbf{A}$ به ابعاد $4 \times 5$ و $\ell$ یک عدد است که به $\mathbf{y}$ وابسته است. ابعاد $\partial \mathbf{y} / \partial \mathbf{x}$، $\partial \ell / \partial \mathbf{y}$ و $\partial \ell / \partial \mathbf{x}$ را بنویسید و نشان دهید ضرب ماتریسی قاعدهٔ زنجیره‌ای از نظر ابعاد درست است.
+**سؤال ۲ (محاسباتی).** در شبکهٔ کم‌عمق مثال بالا، نمونهٔ $(x, y) = (1, 0)$ و پارامترهای $\beta_0 = -2$، $\omega_0 = 1$، $\beta_1 = 0.5$ و $\omega_1 = 3$ را در نظر بگیرید. سه گام الگوریتم را اجرا کنید. چه نکته‌ای دربارهٔ مشتق پارامترهای لایهٔ اول می‌بینید؟
 
 > [!success]- پاسخ
-> ماتریس $\partial \mathbf{y} / \partial \mathbf{x} = \mathbf{A}^T$ ابعاد $5 \times 4$ دارد، بردار $\partial \ell / \partial \mathbf{y}$ چهار درایه و بردار $\partial \ell / \partial \mathbf{x}$ پنج درایه. حاصل‌ضرب $(5 \times 4)(4 \times 1)$ برداری $5 \times 1$ است که با ابعاد $\mathbf{x}$ جور است.
+> - گام ۱: $f_0 = -2 + 1 = -1$، $h_1 = \text{ReLU}[-1] = 0$، $f_1 = 0.5 + 3 \times 0 = 0.5$ و $\ell = 0.25$.
+> - گام ۲: $\partial \ell / \partial f_1 = 2(0.5 - 0) = 1$؛ چون $f_0 < 0$، $\mathbb{I}[f_0 > 0] = 0$ و $\partial \ell / \partial f_0 = 0$.
+> - گام ۳: $\partial \ell / \partial \beta_1 = 1$، $\partial \ell / \partial \omega_1 = 1 \times 0 = 0$، $\partial \ell / \partial \beta_0 = 0$ و $\partial \ell / \partial \omega_0 = 0$.
+>
+> چون واحد پنهان برای این نمونه **غیرفعال** است ($f_0 < 0$)، هیچ مشتقی از آن عبور نمی‌کند و این نمونه پارامترهای لایهٔ اول را تغییر نمی‌دهد.
 
-**سؤال ۴ (محاسباتی).** در یک لایهٔ خطی $\mathbf{f} = \boldsymbol{\beta} + \boldsymbol{\Omega}\mathbf{h}$، ورودی $\mathbf{h} = [1, 0, 3]^T$ است و می‌دانیم $\partial \ell / \partial \mathbf{f} = [2, -1]^T$. مشتق‌های $\partial \ell / \partial \boldsymbol{\Omega}$ و $\partial \ell / \partial \boldsymbol{\beta}$ را حساب کنید. چرا ستون دوم $\partial \ell / \partial \boldsymbol{\Omega}$ صفر است؟
-
-> [!success]- پاسخ
-> $$
-> \frac{\partial \ell}{\partial \boldsymbol{\Omega}} = \begin{bmatrix} 2 \\ -1 \end{bmatrix} \begin{bmatrix} 1 & 0 & 3 \end{bmatrix} = \begin{bmatrix} 2 & 0 & 6 \\ -1 & 0 & -3 \end{bmatrix},
-> \qquad
-> \frac{\partial \ell}{\partial \boldsymbol{\beta}} = \begin{bmatrix} 2 \\ -1 \end{bmatrix}
-> $$
-> ستون دوم به وزن‌هایی مربوط است که در $h_2$ ضرب می‌شوند. چون $h_2 = 0$، تغییر این وزن‌ها اثری روی $\mathbf{f}$ و در نتیجه روی زیان ندارد.
-
-**سؤال ۵ (محاسباتی).** برای $\mathbf{h} = \text{ReLU}[\mathbf{z}]$ با $\mathbf{z} = [-1, 2]^T$ می‌دانیم $\partial \ell / \partial \mathbf{h} = [5, 3]^T$. مقدار $\partial \ell / \partial \mathbf{z}$ چقدر است؟
+**سؤال ۳ (محاسباتی).** شبکه‌ای با $D_i = 784$، یک لایهٔ پنهان با $D_1 = 100$ واحد و $D_o = 10$ خروجی داریم ($K = 1$). ابعاد بردارها و ماتریس‌های زیر را بنویسید: $\partial \ell / \partial \mathbf{f}_1$، $\partial \ell / \partial \mathbf{f}_0$، $\partial \ell / \partial \boldsymbol{\Omega}_1$ و $\partial \ell / \partial \boldsymbol{\Omega}_0$.
 
 > [!success]- پاسخ
-> ژاکوبی ReLU برابر $\mathrm{diag}[0, 1]$ است؛ پس $\partial \ell / \partial \mathbf{z} = [0 \times 5, \; 1 \times 3]^T = [0, 3]^T$. مشتق از واحد غیرفعال ($z_1 < 0$) عبور نمی‌کند.
+> هر مشتق هم‌اندازهٔ کمیتی است که نسبت به آن مشتق گرفته شده: بردار $\partial \ell / \partial \mathbf{f}_1$ با ۱۰ درایه، بردار $\partial \ell / \partial \mathbf{f}_0$ با ۱۰۰ درایه، ماتریس $\partial \ell / \partial \boldsymbol{\Omega}_1$ با ابعاد $10 \times 100$ و ماتریس $\partial \ell / \partial \boldsymbol{\Omega}_0$ با ابعاد $100 \times 784$. برای نمونه، $(\partial \ell / \partial \mathbf{f}_0)\, \mathbf{x}^T$ ضرب بیرونی یک بردار ۱۰۰تایی و یک بردار ۷۸۴تایی است.
 
-**سؤال ۶ (درک کد).** در کد زیر، `J` چه ابعادی دارد و چه رابطه‌ای با $\partial \mathbf{y} / \partial \mathbf{x}$ در قرارداد این جزوه دارد؟ اگر خط `x.grad = None` در مثال‌های ۱ و ۲ حذف شود، خروجی دوم چه می‌شود؟
-
-```python
-A = torch.randn(4, 5)
-J = jacobian(lambda v: A @ v, torch.randn(5))
-```
+**سؤال ۴ (مفهومی).** برای شبکه‌ای با یک میلیون پارامتر، هزینهٔ محاسبهٔ همهٔ مشتق‌ها با پس‌انتشار در حد چند بار اجرای شبکه است؟ پس‌انتشار در عوض چه هزینه‌ای دارد؟
 
 > [!success]- پاسخ
-> ماتریس `J` ابعاد $4 \times 5$ دارد و برابر خود $\mathbf{A}$ است؛ PyTorch ژاکوبی را با ابعاد $\dim(\mathbf{y}) \times \dim(\mathbf{x})$ برمی‌گرداند، پس $\partial \mathbf{y} / \partial \mathbf{x}$ در قرارداد این جزوه برابر `J.T` است. بدون `x.grad = None`، گرادیان دوم به گرادیان قبلی **اضافه** می‌شود و خروجی دوم $[2, -1, 3] + [2, 8, -4] = [4, 7, -1]$ می‌شود.
+> در حد دو تا سه بار اجرای شبکه، مستقل از تعداد پارامترها: گام ۱ یک بار اجرای شبکه است و گام‌های ۲ و ۳ تقریباً همان تعداد ضرب ماتریسی را دارند. هزینهٔ پس‌انتشار **حافظه** است: همهٔ مقادیر میانی گذر رو به جلو باید نگه داشته شوند.

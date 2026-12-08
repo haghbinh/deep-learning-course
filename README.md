@@ -27,15 +27,25 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [6-1](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-1.html) | گرادیان کاهشی، کمینه‌های محلی و نقاط زینی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-1.pdf) |
 | [6-2](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-2.html) | گرادیان کاهشی تصادفی: دسته، دوره و نرخ یادگیری کاهشی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-2.pdf) |
 | [6-3](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-3.html) | تکانه و تکانهٔ نستروف | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-3.pdf) |
+| [6-4](https://haghbinh.github.io/deep-learning-course/Chapter%206/Sec%206-4.html) | روش Adam و تصحیح اریبی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-6-4.pdf) |
 
 ### فصل ۷ — گرادیان‌ها و مقداردهی اولیه
 
 | بخش | موضوع | PDF |
 |:---:|---:|:---:|
-| [7-1](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-1.html) | تعریف مسئله و الگوریتم پس‌انتشار | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-1.pdf) |
-| [7-2](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-2.html) | مشتق‌گیری برداری و ماتریسی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-2.pdf) |
+| [7-1](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-1.html) | مشتق‌گیری برداری و ماتریسی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-1.pdf) |
+| [7-2](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-2.html) | تعریف مسئله و الگوریتم پس‌انتشار | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-2.pdf) |
 | [7-3](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-3.html) | جزئیات پس‌انتشار و مثال‌ها | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-3.pdf) |
 | [7-4](https://haghbinh.github.io/deep-learning-course/Chapter%207/Sec%207-4.html) | مقداردهی اولیه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-7-4.pdf) |
+
+### فصل ۸ — سنجش عملکرد
+
+| بخش | موضوع | PDF |
+|:---:|---:|:---:|
+| [8-1](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-1.html) | سنجش عملکرد، تعمیم، بیش‌برازش و کم‌برازش | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-1.pdf) |
+| [8-2](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-2.html) | ارزیابی مدل در رگرسیون و طبقه‌بندی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-2.pdf) |
+| [8-3](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-3.html) | منابع خطا، مصالحهٔ اریبی–واریانس و نزول دوگانه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-3.pdf) |
+| [8-4](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-4.html) | انتخاب ابرپارامترها، اعتبارسنجی متقابل و نشت داده | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-4.pdf) |
 
 ### فصل ۱۰ — شبکه‌های کانولوشنی
 
@@ -64,9 +74,10 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 |:---:|---:|:---:|
 | [12-1](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-1.html) | شبکه‌های عصبی بازگشتی (RNN) | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-1.pdf) |
 | [12-2](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-2.html) | پس‌انتشار در زمان، LSTM و GRU | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-2.pdf) |
-| [12-3](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-3.html) | پردازش داده‌های متنی، نهفته‌سازی و خودتوجهی ضرب نقطه‌ای | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-3.pdf) |
-| [12-4](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-4.html) | رمزگذاری موقعیت، خودتوجهی مقیاس‌شده، خودتوجهی چندسر، لایهٔ ترنسفورمر و ترنسفورمر برای پردازش زبان | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-4.pdf) |
+| [12-3](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-3.html) | پردازش داده‌های متنی: توکن‌سازی و تعبیه‌سازی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-3.pdf) |
+| [12-4](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-4.html) | خودتوجهی ضرب نقطه‌ای، رمزگذاری موقعیت، خودتوجهی مقیاس‌شده، خودتوجهی چندسر، لایهٔ ترنسفورمر و ترنسفورمر برای پردازش زبان | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-4.pdf) |
 | [12-5](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-5.html) | BERT، GPT-3 و مدل رمزگذار–رمزگشا برای ترجمه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-5.pdf) |
+| [12-6](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-6.html) | توجه متقاطع و تشخیص خطای یاتاقان با ترکیب ارتعاش و صدا | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-6.pdf) |
 
 </div>
 

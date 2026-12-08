@@ -3,12 +3,7 @@
 ---
 ## بخش سوم: جزئیات پس‌انتشار و مثال‌ها
 
-در بخش اول الگوریتم پس‌انتشار را بدون اثبات معرفی کردیم و در بخش دوم ابزار لازم، یعنی مشتق‌گیری برداری و ماتریسی، را دیدیم. در این بخش ابتدا با همین ابزار نشان می‌دهیم چرا گام‌های الگوریتم درست‌اند، سپس الگوریتم را روی دو مثال اجرا می‌کنیم و در پایان می‌بینیم PyTorch چگونه همین کار را به‌طور خودکار انجام می‌دهد.
-
-> [!tip] یادآوری: الگوریتم پس‌انتشار
-> 1. **گذر رو به جلو:** $\mathbf{f}_k = \boldsymbol{\beta}_k + \boldsymbol{\Omega}_k \mathbf{h}_k$ و $\mathbf{h}_{k+1} = \mathbf{a}[\mathbf{f}_k]$ را برای $k = 0, \dots, K$ حساب و ذخیره کن ($\mathbf{h}_0 = \mathbf{x}$).
-> 2. **گذر رو به عقب:** از $\partial \ell / \partial \mathbf{f}_K$ شروع کن و برای $k = K, \dots, 1$ قرار بده $\dfrac{\partial \ell}{\partial \mathbf{f}_{k-1}} = \mathbb{I}[\mathbf{f}_{k-1} > 0] \odot \Big(\boldsymbol{\Omega}_k^T \dfrac{\partial \ell}{\partial \mathbf{f}_k}\Big)$.
-> 3. **مشتق پارامترها:** $\dfrac{\partial \ell}{\partial \boldsymbol{\beta}_k} = \dfrac{\partial \ell}{\partial \mathbf{f}_k}$ و $\dfrac{\partial \ell}{\partial \boldsymbol{\Omega}_k} = \dfrac{\partial \ell}{\partial \mathbf{f}_k}\, \mathbf{h}_k^T$.
+در بخش اول ابزار لازم، یعنی مشتق‌گیری برداری و ماتریسی، را دیدیم و در بخش دوم الگوریتم پس‌انتشار را بدون اثبات معرفی کردیم. در این بخش ابتدا با همان ابزار نشان می‌دهیم چرا گام‌های ۲ و ۳ الگوریتم (کادر «الگوریتم پس‌انتشار» در بخش دوم) درست‌اند، سپس الگوریتم را روی دو مثال اجرا می‌کنیم و در پایان می‌بینیم PyTorch چگونه همین کار را به‌طور خودکار انجام می‌دهد.
 
 ---
 
@@ -22,10 +17,10 @@ $$
 \frac{\partial \ell}{\partial \mathbf{f}_{k-1}} = \frac{\partial \mathbf{h}_k}{\partial \mathbf{f}_{k-1}}\; \frac{\partial \mathbf{f}_k}{\partial \mathbf{h}_k}\; \frac{\partial \ell}{\partial \mathbf{f}_k}
 $$
 
-**جایگذاری.** دو ژاکوبی اول را در بخش دوم حساب کردیم:
+**جایگذاری.** دو ژاکوبی اول را در بخش اول حساب کردیم:
 
-- ژاکوبی لایهٔ خطی (مثال ۴ بخش دوم): $\partial \mathbf{f}_k / \partial \mathbf{h}_k = \boldsymbol{\Omega}_k^T$؛ بایاس $\boldsymbol{\beta}_k$ در آن نقشی ندارد.
-- ژاکوبی تابع فعال‌سازی درایه‌به‌درایه (مثال ۵ بخش دوم): $\partial \mathbf{h}_k / \partial \mathbf{f}_{k-1} = \mathrm{diag}\big[\mathbf{a}'[\mathbf{f}_{k-1}]\big]$.
+- ژاکوبی لایهٔ خطی (مثال ۴ بخش اول): $\partial \mathbf{f}_k / \partial \mathbf{h}_k = \boldsymbol{\Omega}_k^T$؛ بایاس $\boldsymbol{\beta}_k$ در آن نقشی ندارد.
+- ژاکوبی تابع فعال‌سازی درایه‌به‌درایه (مثال ۵ بخش اول): $\partial \mathbf{h}_k / \partial \mathbf{f}_{k-1} = \mathrm{diag}\big[\mathbf{a}'[\mathbf{f}_{k-1}]\big]$.
 
 بنابراین
 
@@ -46,7 +41,7 @@ $$
 
 ### اثبات گام ۳: مشتق نسبت به پارامترهای یک لایه
 
-پارامترهای $\boldsymbol{\beta}_k$ و $\boldsymbol{\Omega}_k$ فقط در $\mathbf{f}_k = \boldsymbol{\beta}_k + \boldsymbol{\Omega}_k \mathbf{h}_k$ ظاهر می‌شوند. در بخش دوم (مشتق یک عدد نسبت به یک ماتریس) دقیقاً همین حالت را بررسی کردیم: با داشتن $\partial \ell / \partial \mathbf{f}_k$،
+پارامترهای $\boldsymbol{\beta}_k$ و $\boldsymbol{\Omega}_k$ فقط در $\mathbf{f}_k = \boldsymbol{\beta}_k + \boldsymbol{\Omega}_k \mathbf{h}_k$ ظاهر می‌شوند. در بخش اول (مشتق یک عدد نسبت به یک ماتریس) دقیقاً همین حالت را بررسی کردیم: با داشتن $\partial \ell / \partial \mathbf{f}_k$،
 
 $$
 \frac{\partial \ell}{\partial \boldsymbol{\beta}_k} = \frac{\partial \ell}{\partial \mathbf{f}_k}, \qquad
@@ -62,7 +57,7 @@ $$
 
 گام ۲ با $\partial \ell / \partial \mathbf{f}_K$ شروع می‌شود که فقط به تابع زیان بستگی دارد:
 
-- **کمترین مربعات** $\ell = \|\mathbf{f}_K - \mathbf{y}\|^2$ (مثال ۳ بخش دوم): $\partial \ell / \partial \mathbf{f}_K = 2(\mathbf{f}_K - \mathbf{y})$.
+- **کمترین مربعات** $\ell = \|\mathbf{f}_K - \mathbf{y}\|^2$ (مثال ۳ بخش اول): $\partial \ell / \partial \mathbf{f}_K = 2(\mathbf{f}_K - \mathbf{y})$.
 - **آنتروپی متقاطع** برای طبقه‌بندی با سافت‌مکس و کلاس درست $c$، یعنی $\ell = -\log \big(\text{softmax}[\mathbf{f}_K]\big)_c$: مشتق برابر $\text{softmax}[\mathbf{f}_K] - \mathbf{e}_c$ است که $\mathbf{e}_c$ برداری است که فقط درایهٔ $c$-ام آن ۱ است.
 
 > [!example] مثال: آنتروپی متقاطع
