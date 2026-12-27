@@ -84,6 +84,26 @@ x_train, y_train = make_data(200)
 x_test, y_test = make_data(100)
 ```
 
+نمودار پراکندگی داده‌ها؛ داده‌های آموزش و آزمون با دو رنگ متفاوت:
+
+```python
+import matplotlib.pyplot as plt
+
+plt.figure(figsize=(6, 3.5))
+plt.scatter(x_train, y_train, s=12, color="tab:blue", label="train (200)")
+plt.scatter(x_test, y_test, s=12, color="tab:orange", label="test (100)")
+plt.xlabel("x")
+plt.ylabel("y")
+plt.legend()
+plt.grid(alpha=0.3)
+plt.tight_layout()
+plt.show()
+```
+
+![نمودار پراکندگی داده‌های آموزش و آزمون](../img/ch8_regression_data.png)
+
+- نقطه‌های آبی ۲۰۰ نمونهٔ آموزش و نقطه‌های نارنجی ۱۰۰ نمونهٔ آزمون‌اند. هر دو از یک تابع سینوسی ساخته شده‌اند و به دلیل نویز، حدود این منحنی پراکنده‌اند.
+
 **گام ۲ — آموزش.** یک شبکه با دو لایهٔ پنهان ۶۴واحدی را با Adam آموزش می‌دهیم و هر ۵۰۰ گام، MSE آموزش و آزمون را چاپ می‌کنیم:
 
 ```python
@@ -128,7 +148,7 @@ MSE = 0.0419  RMSE = 0.2046  MAE = 0.1588  R2 = 0.9190
 **گام ۴ — مقایسه با مدل پایه.** برای اینکه بفهمیم عدد به‌دست‌آمده خوب است یا نه، آن را با مدلی مقایسه می‌کنیم که همیشه میانگین دادهٔ آموزش را پیش‌بینی می‌کند:
 
 ```python
-baseline = torch.full_like(y_test, y_train.mean().item())   # always predict the training mean
+baseline = torch.full_like(y_test, y_train.mean().item()) # always predict the training mean
 mse_b = mean_squared_error(y_test, baseline)
 print(f"baseline: RMSE = {mse_b ** 0.5:.4f}  R2 = {r2_score(y_test, baseline):.4f}")
 ```
@@ -195,36 +215,6 @@ epoch 150 | train acc 100.0% | test acc  62.0%
 
 **دقت** (Accuracy) نسبت پیش‌بینی‌های درست به کل نمونه‌هاست و **نرخ خطا** برابر یک منهای دقت است. دقت ساده و قابل فهم است، اما نمی‌گوید مدل در **کدام کلاس‌ها** اشتباه می‌کند.
 
-#### ماتریس درهم‌ریختگی
-
-**ماتریس درهم‌ریختگی** (Confusion matrix) جدولی است که درایهٔ سطر $i$ و ستون $j$ آن، تعداد نمونه‌هایی است که کلاس واقعی‌شان $i$ است و مدل آن‌ها را $j$ پیش‌بینی کرده است. قطر اصلی، پیش‌بینی‌های درست است.
-
-**گام ۳ — ماتریس درهم‌ریختگی.**
-
-```python
-from sklearn.metrics import confusion_matrix
-
-with torch.no_grad():
-    y_pred = model(x_test).argmax(dim=1)
-print(confusion_matrix(y_test, y_pred))     # rows: true class, columns: predicted class
-```
-
-```
-[[91  0  0  5  0  0  0  6  0  0]
- [ 0 37  9  0 29 14  2  4  0  9]
- [ 1  7 39  2  6 13  1 18  0  2]
- [ 3  0  0 95  2  0  0  2  2  2]
- [ 0 27  5  1 34 17  1  2  4 15]
- [ 0  6 18  2  7 45  0 11  1  8]
- [ 1  3  0  1  1  0 93  0  0  0]
- [ 3  3  9  2  4  7  0 65  1  2]
- [ 0  0  0  4  4  3  0  0 71 16]
- [ 0 10  4  3 14  7  3  0 11 50]]
-```
-
-- کلاس‌های ۰، ۳ و ۶ تقریباً همیشه درست تشخیص داده می‌شوند.
-- کلاس‌های ۱ و ۴ با هم **اشتباه گرفته می‌شوند**: ۲۹ نمونه از کلاس ۱ به‌عنوان ۴ و ۲۷ نمونه از کلاس ۴ به‌عنوان ۱ پیش‌بینی شده‌اند.
-
 #### معیارهای Precision، Recall و F1
 
 برای هر کلاس سه معیار تعریف می‌شود:
@@ -241,10 +231,13 @@ R = \frac{\mathrm{TP}}{\mathrm{TP} + \mathrm{FN}}, \qquad
 F_1 = \frac{2PR}{P + R}
 $$
 
-**گام ۴ — گزارش کامل.** تابع `classification_report` همهٔ این معیارها را برای هر کلاس می‌دهد. ستون `support` تعداد نمونه‌های واقعی هر کلاس است:
+**گام ۳ — گزارش معیارها.** پیش‌بینی‌های دادهٔ آزمون را می‌گیریم و تابع `classification_report` همهٔ این معیارها را برای هر کلاس می‌دهد. ستون `support` تعداد نمونه‌های واقعی هر کلاس است:
 
 ```python
 from sklearn.metrics import classification_report
+
+with torch.no_grad():
+    y_pred = model(x_test).argmax(dim=1)
 print(classification_report(y_test, y_pred, digits=3))
 ```
 
@@ -268,6 +261,48 @@ weighted avg      0.618     0.620     0.618      1000
 ```
 
 کلاس ۴ ضعیف‌ترین کلاس است (F1 حدود ۰٫۳۳) و کلاس ۶ بهترین (F1 حدود ۰٫۹۴). دقت کل ۰٫۶۲ این تفاوت‌ها را نشان نمی‌دهد.
+
+#### ماتریس درهم‌ریختگی
+
+**ماتریس درهم‌ریختگی** (Confusion matrix) جدولی است که درایهٔ سطر $i$ و ستون $j$ آن، تعداد نمونه‌هایی است که کلاس واقعی‌شان $i$ است و مدل آن‌ها را $j$ پیش‌بینی کرده است. قطر اصلی، پیش‌بینی‌های درست است.
+
+**گام ۴ — ماتریس درهم‌ریختگی.**
+
+```python
+from sklearn.metrics import confusion_matrix
+print(confusion_matrix(y_test, y_pred))     # rows: true class, columns: predicted class
+```
+
+```
+[[91  0  0  5  0  0  0  6  0  0]
+ [ 0 37  9  0 29 14  2  4  0  9]
+ [ 1  7 39  2  6 13  1 18  0  2]
+ [ 3  0  0 95  2  0  0  2  2  2]
+ [ 0 27  5  1 34 17  1  2  4 15]
+ [ 0  6 18  2  7 45  0 11  1  8]
+ [ 1  3  0  1  1  0 93  0  0  0]
+ [ 3  3  9  2  4  7  0 65  1  2]
+ [ 0  0  0  4  4  3  0  0 71 16]
+ [ 0 10  4  3 14  7  3  0 11 50]]
+```
+
+**گام ۵ — نمایش ماتریس به‌صورت نقشهٔ حرارتی** (Heat map). با `normalize="true"` هر سطر بر تعداد نمونه‌های آن کلاس تقسیم می‌شود؛ پس جمع هر سطر ۱ است و عدد روی قطر، همان **Recall** آن کلاس است:
+
+```python
+import matplotlib.pyplot as plt
+from sklearn.metrics import ConfusionMatrixDisplay
+
+fig, ax = plt.subplots(figsize=(7, 6))
+ConfusionMatrixDisplay.from_predictions(y_test, y_pred, normalize="true", 
+                                        values_format=".2f", cmap="Blues", ax=ax)
+plt.show()
+```
+
+![ماتریس درهم‌ریختگی نرمال‌شده](../img/ch8_confusion_heatmap.png)
+
+- اعداد روی قطر با ستون `recall` گزارش گام ۳ برابرند؛ مثلاً کلاس ۰ برابر ۰٫۸۹ و کلاس ۴ برابر ۰٫۳۲.
+- کلاس‌های ۰، ۳ و ۶ تقریباً همیشه درست تشخیص داده می‌شوند (خانه‌های پررنگ روی قطر).
+- کلاس‌های ۱ و ۴ با هم **اشتباه گرفته می‌شوند**: ۲۸٪ نمونه‌های کلاس ۱ به‌عنوان ۴ و ۲۵٪ نمونه‌های کلاس ۴ به‌عنوان ۱ پیش‌بینی شده‌اند.
 
 ---
 

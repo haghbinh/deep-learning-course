@@ -79,6 +79,17 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [12-5](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-5.html) | BERT، GPT-3 و مدل رمزگذار–رمزگشا برای ترجمه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-5.pdf) |
 | [12-6](https://haghbinh.github.io/deep-learning-course/Chapter%2012/Sec%2012-6.html) | توجه متقاطع و تشخیص خطای یاتاقان با ترکیب ارتعاش و صدا | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-12-6.pdf) |
 
+
+### فصل ۱۳ — شبکه‌های عصبی گرافی
+
+| بخش | موضوع | PDF |
+|:---:|---:|:---:|
+| [13-1](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-1.html) | گراف، نمایش ماتریسی و مسئله‌های گرافی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-1.pdf) |
+| [13-2](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-2.html) | شبکهٔ کانولوشنی گرافی و طبقه‌بندی گراف | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-2.pdf) |
+| [13-3](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-3.html) | طبقه‌بندی گره و آموزش روی گراف‌های بزرگ | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-3.pdf) |
+| [13-4](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-4.html) | انواع لایه‌های گرافی، توجه گرافی و گراف یال‌ها | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-4.pdf) |
+| [پروژه 3](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-hw.html) | طبقه‌بندی مقاله‌ها در شبکهٔ ارجاعات | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-hw.pdf) |
+
 </div>
 
 ---

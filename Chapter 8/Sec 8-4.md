@@ -41,7 +41,7 @@ from torch.utils.data import DataLoader, TensorDataset
 from mnist1d.data import make_dataset, get_dataset_args
 
 data = make_dataset(get_dataset_args())
-x_all = torch.tensor(data["x"], dtype=torch.float32)        # 4000 examples for train + validation
+x_all = torch.tensor(data["x"], dtype=torch.float32)   # 4000 examples for train + validation
 y_all = torch.tensor(data["y"])
 x_test = torch.tensor(data["x_test"], dtype=torch.float32)  # 1000 examples, kept aside
 y_test = torch.tensor(data["y_test"])
