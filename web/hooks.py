@@ -1,17 +1,16 @@
-"""MkDocs hook: adapt Obsidian-flavoured Markdown for Python-Markdown.
+"""MkDocs hook, the same file in the four course repositories.
 
-Only the copy used to build the website is changed; the notes themselves
-are left as written in Obsidian.
-
-Fixes:
-  * inline ``$$...$$`` inside a sentence becomes ``$...$``;
-  * display-math blocks (``$$`` on its own line) get blank lines around them;
-  * lists that start right after a text line get the blank line
-    Python-Markdown needs.
-  * code fences like ```python id="x1" lose the extra attributes;
-  * session pages get "download PDF" buttons (the PDFs are made by
-    web/make_pdfs.py after the site is built) and a course-information box
-    (course, instructor, university, chapter, session; see web/course.py).
+  * the menu is made from course.parts() (web/course.py), so a renamed note
+    does not break the build;
+  * the page templates (web/overrides) get the course details;
+  * Obsidian-flavoured Markdown is adapted for Python-Markdown. Only the copy
+    used to build the website is changed:
+      - inline ``$$...$$`` inside a sentence becomes ``$...$``;
+      - display-math blocks (``$$`` on its own line) get blank lines around them;
+      - lists that start right after a text line get the blank line they need;
+      - code fences like ```python id="x1" lose the extra attributes;
+      - the note's own title is printed in the PDF but hidden on the website,
+        where the band at the top of the page already shows it.
 Lines inside fenced code blocks are never touched. Lines inside callouts
 (``> ...``) are handled with their ``>`` prefix kept.
 """
@@ -20,15 +19,74 @@ import html
 import os
 import re
 import sys
+from pathlib import Path
 
 sys.path.insert(0, os.path.dirname(__file__))
 import course  # noqa: E402  (web/course.py)
+import kit  # noqa: E402  (web/kit.py)
+
+PARTS = course.parts()
+SESSIONS = [s for p in PARTS for s in p.sessions]
+BY_PAGE = {s.page: s for s in SESSIONS}
+
+
+def on_config(config):
+    config["nav"] = [{"صفحهٔ درس": "index.md"}] + [
+        {title: src} for title, src in getattr(course, "PAGES", [])
+    ] + [
+        {f"{p.label}: {p.title}": [{s.label: s.page} for s in p.sessions]}
+        for p in PARTS if p.sessions
+    ]
+    return config
+
+
+def on_files(files, config):
+    """Only the listed sessions become pages (no drafts, plans or old copies)."""
+    listed = {"index.md", *BY_PAGE, *getattr(course, "UNLISTED", []), *(src for _, src in getattr(course, "PAGES", []))}
+    for f in [f for f in files if f.is_documentation_page() and f.src_uri not in listed]:
+        files.remove(f)
+    return files
+
+
+def on_env(env, config, files):
+    figure = Path(__file__).with_name("figure.svg").read_text(encoding="utf-8")
+    env.globals.update(course=course, kit=kit, parts=PARTS, sessions=SESSIONS, figure=figure)
+    return env
+
+
+def on_page_context(context, page, config, nav):
+    session = BY_PAGE.get(page.file.src_uri)
+    if session:
+        i = SESSIONS.index(session)
+        context.update(
+            session=session, position=i,
+            part=next(p for p in PARTS if session in p.sessions),
+            before=SESSIONS[i - 1] if i else None,
+            after=SESSIONS[i + 1] if i + 1 < len(SESSIONS) else None)
+    return context
+
+
+H1 = re.compile(r"^#\s+(.+?)\s*$")
+SECTION_NO = re.compile(r"^##\s*(بخش\s*[\d-]+)\s*$")
+
+
+def _printed_only(markdown):
+    """Mark the note's title (and a bare '## بخش 6-3' under it) as print-only."""
+    lines = markdown.split("\n")
+    for i, line in enumerate(lines[:12]):
+        for level, rx in ((1, H1), (2, SECTION_NO)):
+            m = rx.match(line)
+            if m:
+                text = html.escape(re.sub(r"[*`]", "", m.group(1)))
+                lines[i] = f'\n<h{level} class="cm-print">{text}</h{level}>\n'
+    return "\n".join(lines)
+
 
 FENCE = re.compile(r"^\s*(```|~~~)")
 FENCE_ATTRS = re.compile(r"^((?:\s*>)*\s*(?:```|~~~)\s*[\w+-]+)\s+[^`]*$")
 PREFIX = re.compile(r"^((?:\s*>)*\s?)")
 LIST_ITEM = re.compile(r"^\s*(?:[-*+]|\d+[.)])\s+")
-INLINE_DD = re.compile(r"\$\$(?=\S)(.+?)(?<=\S)\$\$")
+INLINE_DD = re.compile(r"\$\$\s*(.+?)\s*\$\$")
 
 
 def _split(line):
@@ -48,52 +106,9 @@ def _blank(prefix):
     return prefix.rstrip() if prefix else ""
 
 
-ALL_PDF = "all-sessions.pdf"
-
-
-def pdf_name(src_uri):
-    """'Chapter 12/Sec 12-1.md' -> 'Sec-12-1.pdf' (same rule as make_pdfs.py)."""
-    return src_uri.rsplit("/", 1)[-1][:-3].replace(" ", "-") + ".pdf"
-
-
-def _pdf_buttons(page):
-    src = page.file.src_uri
-    if not src.startswith("Chapter "):
-        return ""
-    return (
-        '<div class="pdf-download" markdown="0">'
-        f'<a class="md-button md-button--primary" href="../pdf/{pdf_name(src)}" download>'
-        "دانلود PDF این بخش</a> "
-        f'<a class="md-button" href="../pdf/{ALL_PDF}" download>PDF همهٔ بخش‌ها</a>'
-        "</div>\n\n"
-    )
-
-
-def _info_box(page, config):
-    src = page.file.src_uri
-    if not src.startswith("Chapter "):
-        return ""
-    topics = course.readme_topics(os.path.join(config["docs_dir"], "index.md"))
-    chapter = page.parent.title if page.parent else ""
-    session = page.title or ""
-    topic = topics.get(src, "")
-    e = html.escape
-    rows = [
-        ("درس", course.COURSE_TITLE),
-        ("مدرس", course.INSTRUCTOR),
-        ("", course.UNIVERSITY),
-        ("", chapter),
-        (session, topic) if topic else ("", session),
-    ]
-    cells = "".join(
-        f'<div><span class="session-info__key">{e(k)}{":" if k else ""}</span> {e(v)}</div>'
-        for k, v in rows if v
-    )
-    return f'<div class="session-info" markdown="0">{cells}</div>\n\n'
-
-
 def on_page_markdown(markdown, page, config, files):
-    markdown = _pdf_buttons(page) + _info_box(page, config) + markdown
+    if page.file.src_uri in BY_PAGE:
+        markdown = _printed_only(markdown)
     out = []
     in_fence = False
     in_math = False
