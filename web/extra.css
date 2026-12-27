@@ -29,44 +29,13 @@
   font-size: 0.75rem;
 }
 
-/* "Download PDF" buttons at the top of each session */
-.md-typeset .pdf-download {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.5rem;
-  margin: 0 0 1.2rem;
-}
-.md-typeset .pdf-download .md-button {
-  font-size: 0.7rem;
-  padding: 0.4em 1.2em;
-  margin: 0;
-}
-
-/* Course information box at the top of each session */
-.md-typeset .session-info {
-  display: flex;
-  flex-wrap: wrap;
-  gap: 0.2rem 2rem;
-  margin: 0 0 1.5rem;
-  padding: 0.7rem 1rem;
-  border: 1px solid var(--md-default-fg-color--lightest);
-  border-inline-start: 4px solid var(--md-primary-fg-color);
-  border-radius: 0.2rem;
-  background: var(--md-code-bg-color);
-  font-size: 0.72rem;
-  line-height: 1.7;
-}
-.md-typeset .session-info__key {
-  font-weight: 700;
-}
-
 /* ---------- Printing / PDF ---------- */
 @media print {
   body {
     -webkit-print-color-adjust: exact;
     print-color-adjust: exact;
   }
-  .md-typeset .pdf-download,
+  .cm-band, .cm-hero, .cm-toc, .cm-pn, .cm-foot, .cm-draft,
   .md-typeset .headerlink,
   .md-clipboard,
   .md-code__nav,

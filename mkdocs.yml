@@ -1,10 +1,11 @@
-# GitHub Pages site for the lecture notes.
-# Built by .github/workflows/pages.yml, which copies the notes into docs/ first
-# (the notes stay where they are, so the Obsidian vault is unchanged).
-site_name: یادگیری عمیق 
+# The course website (GitHub Pages). Built by .github/workflows/pages.yml:
+# web/prepare_docs.py copies the notes into docs/ (the notes are not changed),
+# MkDocs builds the pages, and web/make_pdfs.py makes the PDFs.
+# The menu comes from the tables in README.md; see web/course.py.
+site_name: یادگیری عمیق
+site_description: جزوه‌های درس یادگیری عمیق، دکتر حسین حق‌بین، دانشگاه خلیج فارس
 site_url: https://haghbinh.github.io/deep-learning-course/
 repo_url: https://github.com/haghbinh/deep-learning-course
-repo_name: haghbinh/deep-learning-course
 edit_uri: ""
 docs_dir: docs
 site_dir: site
@@ -12,69 +13,31 @@ use_directory_urls: false
 
 theme:
   name: material
+  custom_dir: web/overrides
   language: fa
   direction: rtl
-  font:
-    text: Vazirmatn
-    code: Roboto Mono
+  font: false
   palette:
     - media: "(prefers-color-scheme: light)"
       scheme: default
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-night
         name: حالت تیره
     - media: "(prefers-color-scheme: dark)"
       scheme: slate
-      primary: indigo
-      accent: indigo
+      primary: custom
+      accent: custom
       toggle:
         icon: material/weather-sunny
         name: حالت روشن
   features:
-    - navigation.sections
     - navigation.top
-    - navigation.footer
     - toc.follow
     - search.highlight
     - content.code.copy
 
-nav:
-  - صفحهٔ اصلی: index.md
-  - "فصل ۶ — برازش مدل‌ها":
-      - "بخش 6-1": Chapter 6/Sec 6-1.md
-      - "بخش 6-2": Chapter 6/Sec 6-2.md
-      - "بخش 6-3": Chapter 6/Sec 6-3.md
-      - "بخش 6-4": Chapter 6/Sec 6-4.md
-  - "فصل ۷ — گرادیان‌ها و مقداردهی اولیه":
-      - "بخش 7-1": Chapter 7/Sec 7-1.md
-      - "بخش 7-2": Chapter 7/Sec 7-2.md
-      - "بخش 7-3": Chapter 7/Sec 7-3.md
-      - "بخش 7-4": Chapter 7/Sec 7-4.md
-  - "فصل ۸ — سنجش عملکرد":
-      - "بخش 8-1": Chapter 8/Sec 8-1.md
-      - "بخش 8-2": Chapter 8/Sec 8-2.md
-      - "بخش 8-3": Chapter 8/Sec 8-3.md
-      - "بخش 8-4": Chapter 8/Sec 8-4.md
-  - "فصل ۱۰ — شبکه‌های کانولوشنی":
-      - "بخش 10-1": Chapter 10/Sec 10-1.md
-      - "بخش 10-2": Chapter 10/Sec 10-2.md
-      - "بخش 10-3": Chapter 10/Sec 10-3.md
-      - "بخش 10-4": Chapter 10/Sec 10-4.md
-      - "پروژه 1": Chapter 10/Sec 10-hw.md
-  - "فصل ۱۱ — شبکه‌های باقیمانده":
-      - "بخش 11-1": Chapter 11/Sec 11-1.md
-      - "بخش 11-2": Chapter 11/Sec 11-2.md
-      - "بخش 11-3": Chapter 11/Sec 11-3.md
-      - "پروژه 2": Chapter 11/Sec 11-hw.md
-  - "فصل ۱۲ — ترنسفورمرها":
-      - "بخش 12-1": Chapter 12/Sec 12-1.md
-      - "بخش 12-2": Chapter 12/Sec 12-2.md
-      - "بخش 12-3": Chapter 12/Sec 12-3.md
-      - "بخش 12-4": Chapter 12/Sec 12-4.md
-      - "بخش 12-5": Chapter 12/Sec 12-5.md
-      
 hooks:
   - web/hooks.py
 
@@ -96,6 +59,9 @@ markdown_extensions:
   - pymdownx.arithmatex:
       generic: true
   - tables
+  - footnotes
+  - pymdownx.tasklist:
+      custom_checkbox: true
   - attr_list
   - md_in_html
   - toc:
@@ -103,6 +69,7 @@ markdown_extensions:
 
 extra_css:
   - assets/extra.css
+  - assets/map.css
 
 extra_javascript:
   - assets/mathjax.js

@@ -4,14 +4,14 @@ Run after `mkdocs build` (see web/build.sh and .github/workflows/pages.yml):
 
     python web/make_pdfs.py site
 
-For every session/project page in the nav it writes site/pdf/<Sec-N>.pdf, and
-one combined file site/pdf/all-sessions.pdf (cover page + all sessions in nav
-order, with bookmarks and continuous page numbers). Pages are printed by
+For every session of course.parts() (web/course.py) it writes site/pdf/<name>.pdf,
+and one combined file with a cover page and all sessions, with bookmarks and
+continuous page numbers. Pages are printed by
 Chromium, so formulas (MathJax), callouts, images and diagrams look the same
 as on the website. Every page has a header with the course and instructor,
 the chapter and the session.
 
-Course details (title, instructor, university) live in web/course.py.
+The same file in the four course repositories; course details live in web/course.py.
 
 --offline DIR is only for testing without internet: it serves MathJax,
 mermaid and the Vazirmatn font from local copies in DIR.
@@ -29,17 +29,21 @@ from pathlib import Path
 from urllib.parse import quote
 
 import pikepdf
-from mkdocs.config import load_config
 from playwright.sync_api import sync_playwright
 
-from course import (BOOK, COURSE_SUBTITLE, COURSE_TITLE, INSTRUCTOR, SITE_URL,
-                    UNIVERSITY, readme_topics)
+import course
+from course import COURSE_TITLE
+from kit import INSTRUCTOR, ROOT, UNIVERSITY
 
-ALL_PDF = "all-sessions.pdf"
+ALL_PDF = course.ALL_PDF
+COURSE_SUBTITLE = "جزوه‌های درس"
+BOOK = getattr(course, "BOOK", "")  # optional line on the cover
+SITE_URL = course.SITE_URL
 COVER_HTML = "_cover.html"
 FONT_FILE = Path(__file__).parent / "fonts" / "Vazirmatn-Regular.woff2"
-LOGO_FILE = Path(__file__).parent.parent / "img" / "pgu_logo.png"  # university logo
+LOGO_FILE = ROOT / course.LOGO
 MARGIN = {"top": "22mm", "bottom": "16mm", "left": "12mm", "right": "12mm"}
+COVER_MARGIN = {"top": "14mm", "bottom": "12mm", "left": "12mm", "right": "12mm"}  # no header
 
 READY_JS = """() => {
   const math = [...document.querySelectorAll('.arithmatex')]
@@ -73,12 +77,13 @@ FONT_FACE, HEADER_FONT = _font_face()
 
 
 def _logo_uri():
+    """University logo as a data URI (header templates can't load files)."""
     if not LOGO_FILE.exists():
         return ""
     return "data:image/png;base64," + base64.b64encode(LOGO_FILE.read_bytes()).decode()
 
 
-LOGO_URI = _logo_uri()
+LOGO = _logo_uri()
 
 FOOTER_NUMBERS = (
     '<div style="width:100%;font-size:8px;color:#888;text-align:center;'
@@ -89,18 +94,17 @@ FOOTER_EMPTY = "<div></div>"  # combined PDF: numbers are stamped after merging
 
 
 def header(chapter, session):
-    """Right: logo + course — instructor | middle: chapter | left: session."""
+    """Right: logo, course — instructor | middle: part | left: session."""
     e = html.escape
     cell = "flex:1;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;"
-    logo = (f'<img src="{LOGO_URI}" style="height:11mm;width:auto;margin-left:6px">'
-            if LOGO_URI else "")
+    logo = (f'<img src="{LOGO}" style="height:30px;width:auto;margin-left:6px;vertical-align:middle">'
+            if LOGO else "")
     return (
         f"{FONT_FACE}"
         f'<div dir="rtl" style="width:100%;margin:0 12mm;padding-bottom:2px;'
-        f"border-bottom:0.5px solid #bbb;display:flex;align-items:flex-end;gap:10px;"
+        f"border-bottom:0.5px solid #bbb;display:flex;align-items:center;gap:10px;"
         f'font-family:{HEADER_FONT};font-size:8px;color:#555;">'
-        f'<span style="{cell}text-align:right;display:flex;align-items:flex-end">'
-        f"{logo}<span>{e(COURSE_TITLE)} — {e(INSTRUCTOR)}</span></span>"
+        f'<span style="{cell}text-align:right">{logo}{e(COURSE_TITLE)} — {e(INSTRUCTOR)}</span>'
         f'<span style="{cell}text-align:center">{e(chapter)}</span>'
         f'<span style="{cell}text-align:left">{e(session)}</span></div>'
     )
@@ -108,26 +112,14 @@ def header(chapter, session):
 
 # ---------------------------------------------------------------- site helpers
 
-def pdf_name(src_uri):
-    """'Chapter 12/Sec 12-1.md' -> 'Sec-12-1.pdf' (same rule as web/hooks.py)."""
-    return src_uri.rsplit("/", 1)[-1][:-3].replace(" ", "-") + ".pdf"
+def session_pages():
+    """[(part label, session), ...] in course order, without drafts."""
+    return [(f"{p.label}: {p.title}", s)
+            for p in course.parts() for s in p.sessions if not s.draft]
 
 
-def session_pages(config_file):
-    """[(chapter label, session label, 'Chapter 10/Sec 10-1.md'), ...] in nav order."""
-    cfg = load_config(config_file)
-    pages = []
-
-    def walk(items, section):
-        for item in items:
-            for label, value in item.items():
-                if isinstance(value, list):
-                    walk(value, label)
-                elif value.startswith("Chapter "):
-                    pages.append((section, label, value))
-
-    walk(cfg["nav"], "")
-    return pages
+def html_name(session):
+    return session.page[:-3] + ".html"
 
 
 class QuietHandler(http.server.SimpleHTTPRequestHandler):
@@ -183,21 +175,6 @@ def article(html_text):
     return html_text[start:end]
 
 
-def page_h1(html_text):
-    m = re.search(r"<h1[^>]*>(.*?)</h1>", article(html_text), re.S)
-    if not m:
-        return ""
-    title = re.sub(r'<a class="headerlink".*?</a>|<[^>]+>', "", m.group(1), flags=re.S)
-    title = html.unescape(title).replace("¶", "").strip()
-    return re.sub(r"^پروژه\s*\S+\s*:\s*", "", title)  # "پروژه 1: X" -> "X"
-
-
-def session_topic(site_dir, src):
-    """Topic from the README sessions table, else the page's main heading."""
-    text = (site_dir / src.replace(".md", ".html")).read_text(encoding="utf-8")
-    return readme_topics().get(src) or page_h1(text)
-
-
 # ---------------------------------------------------------------- PDF helpers
 
 def fix_outline(path, titles):
@@ -240,6 +217,20 @@ def print_pdf(page, path, header_html, footer_html):
         print(f"  note: bookmarks removed from {path.name} (heading count mismatch)")
 
 
+def drop_blank_tail(path):
+    """Remove empty trailing pages (no text, no images) that Chromium sometimes
+    adds after a one-page cover; return the number of pages left."""
+    with pikepdf.open(path, allow_overwriting_input=True) as pdf:
+        while len(pdf.pages) > 1:
+            res = pdf.pages[-1].obj.get("/Resources", pikepdf.Dictionary())
+            if "/Font" in res or "/XObject" in res:
+                break
+            del pdf.pages[-1]
+        n = len(pdf.pages)
+        pdf.save(path)
+    return n
+
+
 def _digits_width(text, size):
     """Width of a Helvetica string made of digits, spaces and '/'."""
     widths = {" ": 278, "/": 278}
@@ -272,40 +263,43 @@ def stamp_page_numbers(pdf, first):
 # ---------------------------------------------------------------- combined PDF
 
 def write_cover(site_dir, entries):
-    """entries: [(label, topic, first page number)]. Uses the site's page shell."""
-    shell = (site_dir / "index.html").read_text(encoding="utf-8")
+    """entries: [(label, topic, first page number)]. Uses the shell of the first
+    session page, and is saved beside it so that relative links keep working."""
+    first = site_dir / html_name(session_pages()[0][1])
+    shell = first.read_text(encoding="utf-8")
     start = shell.index("<article")
     start = shell.index(">", start) + 1
     end = shell.rindex("</article>")
     e = html.escape
     rows = "".join(
         "<tr>"
-        f'<td style="padding:3px 0;white-space:nowrap;border:none"><strong>{e(label)}</strong></td>'
-        f'<td style="padding:3px 14px;border:none">{e(topic)}</td>'
-        f'<td style="padding:3px 0;text-align:left;border:none">{num}</td>'
+        f'<td style="padding:1px 0;white-space:nowrap;border:none"><strong>{e(label)}</strong></td>'
+        f'<td style="padding:1px 14px;border:none">{e(topic)}</td>'
+        f'<td style="padding:1px 0;text-align:left;border:none">{num}</td>'
         "</tr>"
         for label, topic, num in entries
     )
+    book = f'<p style="margin:0 0 2.4em">{e(BOOK)}</p>' if BOOK else '<div style="height:1.2em"></div>'
     cover = (
         '<div style="text-align:center;padding-top:0">'
-        + (f'<img src="{LOGO_URI}" alt="" style="height:26mm;width:auto;margin:0 auto .8em">'
-           if LOGO_URI else "")
-        + f'<h1 style="font-size:2.6em;margin:0;color:inherit;font-weight:700">{e(COURSE_TITLE)}</h1>'
-        f'<p style="font-size:1.5em;margin:.3em 0 1.6em">{e(COURSE_SUBTITLE)}</p>'
+        + (f'<img src="{LOGO}" alt="{e(UNIVERSITY)}" style="height:80px;width:auto;margin:0 auto .3em;'
+           'display:block;box-shadow:none">' if LOGO else "") +
+        f'<h1 style="font-size:2.2em;margin:0;color:inherit;font-weight:700">{e(COURSE_TITLE)}</h1>'
+        f'<p style="font-size:1.5em;margin:.3em 0 1em">{e(COURSE_SUBTITLE)}</p>'
         f'<p style="font-size:1.25em;margin:0">مدرس: <strong>{e(INSTRUCTOR)}</strong></p>'
-        f'<p style="font-size:1.1em;margin:.3em 0 1.6em">{e(UNIVERSITY)}</p>'
-        f'<p style="margin:0 0 1.6em">{e(BOOK)}</p>'
-        '<table style="margin:0 auto;border-collapse:collapse;font-size:.95em;'
+        f'<p style="font-size:1.1em;margin:.2em 0 1em">{e(UNIVERSITY)}</p>'
+        f'{book}'
+        '<table style="margin:0 auto;border-collapse:collapse;font-size:.78em;line-height:1.5;'
         f'display:table;width:auto;border:none;box-shadow:none">{rows}</table>'
-        f'<p style="margin-top:1.4em;color:#888;font-size:.85em">{e(SITE_URL)}</p>'
+        f'<p style="margin-top:1em;color:#888;font-size:.85em">{e(SITE_URL)}</p>'
         "</div>"
+        # the cover is a single page: no site footer or empty space after it
+        "<style>.md-footer,.md-content__button{display:none!important}"
+        ".md-main__inner,.md-content,.md-container{min-height:0!important;margin:0!important;"
+        "padding-bottom:0!important}</style>"
     )
-    page = shell[:start] + cover + shell[end:]
-    # full-height page layout would spill a blank second page
-    page = page.replace("</head>", "<style>html,body,.md-container,.md-main{height:auto!important;"
-                        "min-height:0!important}</style></head>", 1)
-    out = site_dir / COVER_HTML
-    out.write_text(page, encoding="utf-8")
+    out = first.with_name(COVER_HTML)
+    out.write_text(shell[:start] + cover + shell[end:], encoding="utf-8")
     return out
 
 
@@ -366,14 +360,13 @@ def merge(cover_pdf, parts, out_path):
 def main():
     ap = argparse.ArgumentParser()
     ap.add_argument("site_dir", nargs="?", default="site")
-    ap.add_argument("--config", default="mkdocs.yml")
     ap.add_argument("--offline", help="folder with local MathJax/mermaid/font (testing only)")
     args = ap.parse_args()
 
     site_dir = Path(args.site_dir)
     pdf_dir = site_dir / "pdf"
     pdf_dir.mkdir(exist_ok=True)
-    pages = session_pages(args.config)
+    pages = session_pages()
     tmp = Path(tempfile.mkdtemp(prefix="pdfparts-"))
 
     httpd, base = serve(site_dir)
@@ -387,16 +380,15 @@ def main():
                 page.route("**/*", offline_router(args.offline))
 
             parts = []
-            for i, (chapter, label, src) in enumerate(pages):
-                topic = session_topic(site_dir, src)
-                session = f"{label}: {topic}" if topic else label
-                hdr = header(chapter, session)
-                prepare(page, base + quote(src.replace(".md", ".html")))
-                print_pdf(page, pdf_dir / pdf_name(src), hdr, FOOTER_NUMBERS)
+            for i, (chapter, s) in enumerate(pages):
+                hdr = header(chapter, s.label)
+                topic = s.title if s.number else s.title.partition(":")[2].strip()
+                prepare(page, base + quote(html_name(s)))
+                print_pdf(page, pdf_dir / s.pdf, hdr, FOOTER_NUMBERS)
                 part = tmp / f"part-{i:02d}.pdf"
                 print_pdf(page, part, hdr, FOOTER_EMPTY)
-                parts.append((session, topic, label, part))
-                print(f"{label}: pdf/{pdf_name(src)}")
+                parts.append((s.label, topic, s.short, part))
+                print(f"{s.label}: pdf/{s.pdf}")
 
             # the cover lists the page where each session starts
             sizes = []
@@ -411,13 +403,13 @@ def main():
                     entries.append((label, topic, start))
                     start += size
                 cover_html = write_cover(site_dir, entries)
-                prepare(page, base + quote(COVER_HTML))
+                prepare(page, base + quote(cover_html.relative_to(site_dir).as_posix()))
                 page.pdf(path=str(cover_pdf), format="A4", print_background=True,
-                         margin=MARGIN, tagged=True)
-                with pikepdf.open(cover_pdf) as pdf:
-                    if len(pdf.pages) == n_cover:
-                        break
-                    n_cover = len(pdf.pages)
+                         margin=COVER_MARGIN, tagged=True)
+                n_pages = drop_blank_tail(cover_pdf)
+                if n_pages == n_cover:
+                    break
+                n_cover = n_pages
             browser.close()
 
         merge(cover_pdf, [(session, part) for session, _, _, part in parts],
