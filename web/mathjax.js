@@ -23,7 +23,7 @@ window.MathJax = {
   chtml: { mtextInheritFont: true },
   options: {
     ignoreHtmlClass: ".*|",
-    processHtmlClass: "arithmatex"
+    processHtmlClass: "arithmatex|md-nav__link|md-ellipsis|cm-math" // the last three: headings in the contents list
   }
 };
 
