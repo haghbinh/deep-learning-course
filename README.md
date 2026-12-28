@@ -47,6 +47,16 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [8-3](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-3.html) | منابع خطا، مصالحهٔ اریبی–واریانس و نزول دوگانه | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-3.pdf) |
 | [8-4](https://haghbinh.github.io/deep-learning-course/Chapter%208/Sec%208-4.html) | انتخاب ابرپارامترها، اعتبارسنجی متقابل و نشت داده | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-8-4.pdf) |
 
+### فصل ۹ — منظم‌سازی
+
+| بخش | موضوع | PDF |
+|:---:|---:|:---:|
+| [9-1](https://haghbinh.github.io/deep-learning-course/Chapter%209/Sec%209-1.html) | منظم‌سازی صریح و منظم‌سازی L2 | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-9-1.pdf) |
+| [9-2](https://haghbinh.github.io/deep-learning-course/Chapter%209/Sec%209-2.html) | منظم‌سازی ضمنی در گرادیان کاهشی و SGD | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-9-2.pdf) |
+| [9-3](https://haghbinh.github.io/deep-learning-course/Chapter%209/Sec%209-3.html) | توقف زودهنگام، مدل‌های گروهی، حذف تصادفی و افزودن نویز | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-9-3.pdf) |
+| [9-4](https://haghbinh.github.io/deep-learning-course/Chapter%209/Sec%209-4.html) | رویکرد بیزی، یادگیری انتقالی و افزایش داده | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-9-4.pdf) |
+| [پروژه 1](https://haghbinh.github.io/deep-learning-course/Chapter%209/Sec%209-hw.html) | مهار بیش‌برازش در طبقه‌بندی تصویر با دادهٔ کم | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-9-hw.pdf) |
+
 ### فصل ۱۰ — شبکه‌های کانولوشنی
 
 | بخش | موضوع | PDF |
@@ -55,7 +65,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [10-2](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-2.html) | ناوردایی، هم‌وردایی و کانولوشن | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-2.pdf) |
 | [10-3](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-3.html) | شبکه‌های کانولوشنی یک‌بعدی و میدان پذیرش | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-3.pdf) |
 | [10-4](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-4.html) | شبکه‌های کانولوشنی دوبعدی | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-4.pdf) |
-| [پروژه 1](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-hw.html) | طبقه‌بندی تصویر با شبکهٔ کانولوشنی به‌صورت تکرارپذیر | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-hw.pdf) |
+| [پروژه 2](https://haghbinh.github.io/deep-learning-course/Chapter%2010/Sec%2010-hw.html) | طبقه‌بندی تصویر با شبکهٔ کانولوشنی به‌صورت تکرارپذیر | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-10-hw.pdf) |
 
 ### فصل ۱۱ — شبکه‌های باقیمانده
 
@@ -64,7 +74,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [11-1](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-1.html) | چرا به بلوک‌های باقیمانده نیاز داریم؟ | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-1.pdf) |
 | [11-2](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-2.html) | ترتیب عملیات در بلوک باقیمانده و نرمال‌سازی دسته‌ای | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-2.pdf) |
 | [11-3](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-3.html) | معماری‌های رایج: ResNet، DenseNet و U-Net | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-3.pdf) |
-| [پروژه 2](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-hw.html) | یادگیری انتقالی با شبکه‌های ResNet و DenseNet | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-hw.pdf) |
+| [پروژه 3](https://haghbinh.github.io/deep-learning-course/Chapter%2011/Sec%2011-hw.html) | یادگیری انتقالی با شبکه‌های ResNet و DenseNet | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-11-hw.pdf) |
 
 ### فصل ۱۲ — ترنسفورمرها
 
@@ -88,7 +98,7 @@ Simon J. D. Prince, *Understanding Deep Learning* (MIT Press, 2023) — [udlbook
 | [13-2](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-2.html) | شبکهٔ کانولوشنی گرافی و طبقه‌بندی گراف | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-2.pdf) |
 | [13-3](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-3.html) | طبقه‌بندی گره و آموزش روی گراف‌های بزرگ | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-3.pdf) |
 | [13-4](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-4.html) | انواع لایه‌های گرافی، توجه گرافی و گراف یال‌ها | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-4.pdf) |
-| [پروژه 3](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-hw.html) | طبقه‌بندی مقاله‌ها در شبکهٔ ارجاعات | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-hw.pdf) |
+| [پروژه 4](https://haghbinh.github.io/deep-learning-course/Chapter%2013/Sec%2013-hw.html) | طبقه‌بندی مقاله‌ها در شبکهٔ ارجاعات | [PDF](https://haghbinh.github.io/deep-learning-course/pdf/Sec-13-hw.pdf) |
 
 </div>
 
