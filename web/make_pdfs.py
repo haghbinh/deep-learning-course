@@ -279,6 +279,7 @@ def write_cover(site_dir, entries):
         "</tr>"
         for label, topic, num in entries
     )
+    size = min(0.78, 26 / len(entries))  # a long list still fits on the cover page
     book = f'<p style="margin:0 0 2.4em">{e(BOOK)}</p>' if BOOK else '<div style="height:1.2em"></div>'
     cover = (
         '<div style="text-align:center;padding-top:0">'
@@ -289,7 +290,7 @@ def write_cover(site_dir, entries):
         f'<p style="font-size:1.25em;margin:0">مدرس: <strong>{e(INSTRUCTOR)}</strong></p>'
         f'<p style="font-size:1.1em;margin:.2em 0 1em">{e(UNIVERSITY)}</p>'
         f'{book}'
-        '<table style="margin:0 auto;border-collapse:collapse;font-size:.78em;line-height:1.5;'
+        f'<table style="margin:0 auto;border-collapse:collapse;font-size:{size:.2f}em;line-height:1.5;'
         f'display:table;width:auto;border:none;box-shadow:none">{rows}</table>'
         f'<p style="margin-top:1em;color:#888;font-size:.85em">{e(SITE_URL)}</p>'
         "</div>"

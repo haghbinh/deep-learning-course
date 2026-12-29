@@ -31,7 +31,7 @@
 {% block content %}
 {% if session and page.toc %}
 <details class="cm-toc"><summary>در این {{ course.UNIT }}</summary><ul>
-  {% for h in page.toc %}<li><a href="{{ h.url }}">{{ h.title }}</a></li>{% endfor %}
+  {% for h in page.toc %}<li><a class="cm-math" href="{{ h.url }}">{{ h.title }}</a></li>{% endfor %}
 </ul></details>
 {% endif %}
 {% if session and session.draft %}<p class="cm-draft">این {{ course.UNIT }} هنوز در دست تهیه است.</p>{% endif %}
